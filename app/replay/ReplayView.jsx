@@ -5,19 +5,19 @@ import PositionChart from './PositionChart';
 import TrackMap from './TrackMap';
 import RunningOrder from './RunningOrder';
 import TyreStrategy from './TyreStrategy';
-import { TYRES, buildTimeline, formatLapTime, replayColor, safetyCarAt } from '../lib/replay';
+import { TYRES, advance, buildTimeline, formatLapTime, formatRaceTime, replayColor, safetyCarAt, timeAt } from '../lib/replay';
 
-const SPEEDS = [1, 2, 4, 8];
-const LAP_MS = 8000; // screen time per lap at 1x
+const BASE_PACE = 5; // seconds of race shown per second of playback at 1×
+const SPEEDS = [1, 2, 5, 10, 30]; // multiples of that pace
 
-const CONTROL = 'inline-flex items-center justify-center h-9 min-w-9 md:h-10 md:min-w-10 rounded-sm border border-white/15 text-gray-200 hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer';
+const CONTROL = 'inline-flex items-center justify-center h-9 min-w-8 sm:min-w-9 md:h-10 md:min-w-10 rounded-sm border border-white/15 text-gray-200 hover:bg-white/10 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer';
 const PANEL = 'rounded-lg border border-white/10 bg-[#111] p-2 md:p-4';
 
 export default function ReplayView({ replay }) {
     // Position on the timeline: 3.5 is half way round lap 4.
     const [clock, setClock] = useState(0);
     const [playing, setPlaying] = useState(false);
-    const [speed, setSpeed] = useState(2);
+    const [speed, setSpeed] = useState(1);
     const [selected, setSelected] = useState(null);
     const [view, setView] = useState(replay.track ? 'track' : 'chart');
     const [showNames, setShowNames] = useState(true);
@@ -31,15 +31,15 @@ export default function ReplayView({ replay }) {
     useEffect(() => {
         if (!running) return;
         let previous = null;
-        let frame = requestAnimationFrame(function advance(now) {
+        let frame = requestAnimationFrame(function tick(now) {
             // Cap the gap so that returning to a background tab does not skip the race.
-            const elapsed = previous === null ? 0 : Math.min(now - previous, 250);
+            const elapsed = previous === null ? 0 : Math.min(now - previous, 1000);
             previous = now;
-            setClock(current => Math.min(end, current + (elapsed * speed) / LAP_MS));
-            frame = requestAnimationFrame(advance);
+            setClock(current => advance(timeline, current, (elapsed / 1000) * speed * BASE_PACE));
+            frame = requestAnimationFrame(tick);
         });
         return () => cancelAnimationFrame(frame);
-    }, [running, speed, end]);
+    }, [running, speed, timeline]);
 
     const select = useCallback((id) => setSelected(current => (current === id ? null : id)), []);
     const jump = (next) => {
@@ -58,15 +58,22 @@ export default function ReplayView({ replay }) {
     const safetyCar = onTrack ? safetyCarAt(replay, lap) : null;
     const redFlag = onTrack && replay.redFlags.includes(lap);
     const driver = drivers.find(d => d.id === selected);
+    // Arrow keys move the slider a whole lap, not a fraction of one.
+    const onSliderKey = (event) => {
+        const next = { ArrowLeft: Math.ceil(clock) - 1, ArrowDown: Math.ceil(clock) - 1, ArrowRight: step + 1, ArrowUp: step + 1 }[event.key];
+        if (next === undefined) return;
+        event.preventDefault();
+        jump(next);
+    };
 
     return (
         <div className="space-y-4">
             {/* Controls stay within reach while scrolling through the views */}
             <div className="sticky top-[72px] z-30 rounded-lg border border-white/10 bg-[#111]/95 backdrop-blur-md p-2 md:p-3">
-                <div className="flex flex-wrap items-center gap-1.5 md:gap-2">
+                <div className="flex flex-wrap items-center gap-1 sm:gap-1.5 md:gap-2">
                     <button type="button" className={CONTROL} onClick={() => jump(0)} disabled={clock === 0} aria-label="Back to the grid"><RotateCcw size={16} /></button>
                     <button type="button" className={CONTROL} onClick={() => jump(Math.ceil(clock) - 1)} disabled={clock === 0} aria-label="Previous lap"><SkipBack size={16} /></button>
-                    <button type="button" onClick={togglePlay} aria-label={running ? 'Pause' : 'Play'} className={`${CONTROL} bg-[#FF1801] border-[#FF1801] hover:bg-[#B90E0A] px-3 md:px-4 gap-2 text-xs font-black uppercase tracking-widest`}>
+                    <button type="button" onClick={togglePlay} aria-label={running ? 'Pause' : 'Play'} className={`${CONTROL} bg-[#FF1801] border-[#FF1801] hover:bg-[#B90E0A] px-2 sm:px-3 md:px-4 gap-2 text-xs font-black uppercase tracking-widest`}>
                         {running ? <Pause size={16} /> : <Play size={16} />}
                         <span className="hidden sm:inline">{running ? 'Pause' : 'Play'}</span>
                     </button>
@@ -78,7 +85,7 @@ export default function ReplayView({ replay }) {
                                 type="button"
                                 aria-pressed={speed === option}
                                 onClick={() => setSpeed(option)}
-                                className={`h-9 md:h-10 px-2.5 md:px-3 border border-white/15 -ml-px text-xs font-bold cursor-pointer ${speed === option ? 'bg-white text-black' : 'text-gray-300 hover:bg-white/10'}`}
+                                className={`h-9 md:h-10 min-w-8 px-1.5 sm:px-2.5 md:px-3 border border-white/15 -ml-px text-xs font-bold cursor-pointer ${speed === option ? 'bg-white text-black' : 'text-gray-300 hover:bg-white/10'}`}
                             >
                                 {option}×
                             </button>
@@ -95,15 +102,22 @@ export default function ReplayView({ replay }) {
                                 <Flag size={12} />Red flag
                             </span>
                         )}
-                        <span className="font-condensed font-black uppercase italic text-lg md:text-2xl tabular-nums">{label}</span>
+                        <span className="flex flex-row-reverse items-baseline gap-3 sm:block text-right">
+                            <span className="block font-condensed font-black uppercase italic text-lg md:text-2xl leading-tight tabular-nums">{label}</span>
+                            <span className="block text-[10px] uppercase tracking-widest text-gray-500 tabular-nums" title="Time spent racing, leaving out red flag stoppages">
+                                Race time {formatRaceTime(timeAt(timeline, clock))}
+                            </span>
+                        </span>
                     </div>
                 </div>
                 <input
                     type="range"
                     min="0"
                     max={end}
-                    value={Math.ceil(clock)}
+                    step="0.01"
+                    value={clock}
                     onChange={e => jump(Number(e.target.value))}
+                    onKeyDown={onSliderKey}
                     aria-label="Race lap"
                     aria-valuetext={label}
                     className="mt-2 md:mt-3 w-full accent-[#FF1801] cursor-pointer"

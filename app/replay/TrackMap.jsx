@@ -1,6 +1,6 @@
 "use client";
-import { useEffect, useRef, useState } from 'react';
-import { carAt, gridPosition, pointOnTrack, replayColor, safetyCarAt, timeAt } from '../lib/replay';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { carAt, gridPosition, pointOnTrack, replayColor, safetyCarAt, smoothTrack, timeAt } from '../lib/replay';
 
 const SURFACE = '#111111';
 const PAD = 45;
@@ -18,6 +18,7 @@ export default function TrackMap({ replay, timeline, clock, selected, onSelect, 
     }, []);
 
     const { track, drivers, totalLaps } = replay;
+    const path = useMemo(() => smoothTrack(track), [track]); // where the cars drive
     const boxWidth = Math.max(...track.map(p => p[0])) + PAD * 2;
     const boxHeight = Math.max(...track.map(p => p[1])) + PAD * 2;
     const height = Math.min(width * (boxHeight / boxWidth), 620);
@@ -41,7 +42,7 @@ export default function TrackMap({ replay, timeline, clock, selected, onSelect, 
         }
         const pitting = !car.finished && driver.pits.some(pit =>
             (pit.lap === car.lap + 1 && car.progress > 0.9) || (pit.lap === car.lap && car.progress < 0.08));
-        const [x, y] = pointOnTrack(track, car.progress);
+        const [x, y] = pointOnTrack(path, car.progress);
         return { driver, x, y, pitting, distance: car.lap + car.progress };
     }).filter(Boolean)
         // Leaders are drawn over backmarkers, and the selected driver over everyone.

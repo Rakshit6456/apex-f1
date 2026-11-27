@@ -138,6 +138,29 @@ export function timeAt({ clock, lastFinish }, position) {
     return clock[lap] + (position - lap) * (clock[lap + 1] - clock[lap]);
 }
 
+// Moves a timeline point on by some seconds of race time. A slow lap, such as one
+// behind the safety car, therefore takes longer to cross than a quick one.
+export function advance(timeline, position, seconds) {
+    const end = timeline.clock.length;
+    let at = position;
+    let left = seconds;
+    while (left > 0 && at < end) {
+        const lap = Math.floor(at);
+        const length = timeAt(timeline, lap + 1) - timeAt(timeline, lap);
+        const needed = (lap + 1 - at) * length;
+        if (left < needed) return at + left / length;
+        left -= needed;
+        at = lap + 1;
+    }
+    return at;
+}
+
+export const formatRaceTime = (seconds) => {
+    const whole = Math.floor(seconds);
+    const pad = (value) => String(value).padStart(2, '0');
+    return `${Math.floor(whole / 3600)}:${pad(Math.floor(whole / 60) % 60)}:${pad(whole % 60)}`;
+};
+
 // How far round its current lap a car is (0 to 1), or null once it has left the track.
 export function carAt(driver, ends, time, fieldSize) {
     if (!ends.length) return time === 0 && driver.status !== 'Did not start'
@@ -173,4 +196,51 @@ export function pointOnTrack(track, progress) {
     const length = next[2] - previous[2];
     const part = length > 0 ? (share - previous[2]) / length : 0;
     return [previous[0] + (next[0] - previous[0]) * part, previous[1] + (next[1] - previous[1]) * part];
+}
+
+const SAMPLES = 400;
+const SMOOTHING = 4; // samples either side, about a second of a lap
+
+// Position samples arrive unevenly, which at real speed makes cars surge and stall.
+// This keeps the shape of the lap but evens out how quickly it is covered.
+export function smoothTrack(track) {
+    const loop = [...track, [track[0][0], track[0][1], track[0][2] + 1]];
+    const distance = [0];
+    for (let i = 1; i < loop.length; i++) {
+        distance.push(distance[i - 1] + Math.hypot(loop[i][0] - loop[i - 1][0], loop[i][1] - loop[i - 1][1]));
+    }
+    const total = distance.at(-1);
+
+    // Linear interpolation of one column of a table against another rising one.
+    const lookup = (from, to, value) => {
+        let i = 1;
+        while (i < from.length - 1 && from[i] < value) i++;
+        const span = from[i] - from[i - 1];
+        return to[i - 1] + (span > 0 ? (value - from[i - 1]) / span : 0) * (to[i] - to[i - 1]);
+    };
+    const times = loop.map(p => p[2]);
+
+    // How far ahead of (or behind) an average pace the car is at evenly spaced moments.
+    const offset = Array.from({ length: SAMPLES }, (_, i) => {
+        const share = i / SAMPLES;
+        const wrapped = share < times[0] ? share + 1 : share;
+        const covered = lookup(times, distance, wrapped) - (wrapped === share ? 0 : total);
+        return covered - share * total;
+    });
+    const smooth = (values) => values.map((_, i) => {
+        let sum = 0;
+        for (let step = -SMOOTHING; step <= SMOOTHING; step++) sum += values[(i + step + SAMPLES) % SAMPLES];
+        return sum / (SMOOTHING * 2 + 1);
+    });
+    const evened = smooth(smooth(offset));
+
+    return evened.map((value, i) => {
+        // Pinned so that the lap still starts on the start line.
+        const covered = (((value - evened[0] + (i / SAMPLES) * total) % total) + total) % total;
+        return [
+            lookup(distance, loop.map(p => p[0]), covered),
+            lookup(distance, loop.map(p => p[1]), covered),
+            i / SAMPLES,
+        ];
+    });
 }
