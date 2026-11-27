@@ -27,26 +27,26 @@ async function fetchData(pathAndQuery) {
 }
 
 // Results are paginated by row, so one race can be split across two pages.
-async function fetchAllResults() {
+async function fetchAllResults(endpoint, key) {
     const races = new Map();
     let offset = 0;
     let total = 0;
     let received = 0;
 
     do {
-        const data = await fetchData(`${YEAR}/results.json?limit=${PAGE_SIZE}&offset=${offset}`);
+        const data = await fetchData(`${YEAR}/${endpoint}.json?limit=${PAGE_SIZE}&offset=${offset}`);
         total = parseInt(data.total, 10);
         for (const race of data.RaceTable.Races) {
-            received += race.Results.length;
-            if (races.has(race.round)) races.get(race.round).Results.push(...race.Results);
+            received += race[key].length;
+            if (races.has(race.round)) races.get(race.round)[key].push(...race[key]);
             else races.set(race.round, race);
         }
         offset += PAGE_SIZE;
         await sleep(500);
     } while (offset < total);
 
-    if (total === 0 || received !== total) {
-        throw new Error(`expected ${total} result rows, received ${received}`);
+    if (received !== total) {
+        throw new Error(`${endpoint}: expected ${total} rows, received ${received}`);
     }
     return [...races.values()];
 }
@@ -79,7 +79,10 @@ async function sync() {
     const schedule = (await fetchData(`${YEAR}.json?limit=${PAGE_SIZE}`)).RaceTable.Races;
     if (!schedule.length) throw new Error('schedule came back empty');
 
-    const races = await fetchAllResults();
+    const races = await fetchAllResults('results', 'Results');
+    if (!races.length) throw new Error('results came back empty');
+    // Empty until the season's first sprint has been run.
+    const sprintRaces = await fetchAllResults('sprint', 'SprintResults');
     const drivers = await fetchStandings('driverStandings', 'DriverStandings');
     const constructors = await fetchStandings('constructorStandings', 'ConstructorStandings');
 
@@ -91,6 +94,8 @@ async function sync() {
             Results: race.Results.map(r => ({ ...r, Constructors: [r.Constructor] })),
         };
     });
+
+    const sprints = Object.fromEntries(sprintRaces.map(race => [race.round, race]));
 
     const driverPodiums = countPodiums(races, r => r.Driver.driverId);
     const constructorPodiums = countPodiums(races, r => r.Constructor.constructorId);
@@ -110,12 +115,14 @@ async function sync() {
         'schedule2026.js': toModule('schedule2026', schedule),
         'results2026.js': toModule('results2026', results),
         'standings2026.js': toModule('standings2026', standings),
+        'sprints2026.js': toModule('sprints2026', sprints),
     };
     Object.entries(files).forEach(([file, content]) => {
         fs.writeFileSync(path.join(DATA_DIR, file), content);
     });
 
-    console.log(`Saved ${schedule.length} scheduled rounds, results for ${races.length} rounds, ` +
+    console.log(`Saved ${schedule.length} scheduled rounds, results for ${races.length} rounds ` +
+        `and ${sprintRaces.length} sprints, ` +
         `standings after round ${standings.round}.`);
 }
 

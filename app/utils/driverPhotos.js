@@ -1,5 +1,5 @@
 // Manual overrides for driver headshots, keyed by driver code (e.g. "PER").
-// OpenF1's headshot_url (see getDriverHeadshots in f1Api.js) either lags behind mid-season team
+// OpenF1's headshot_url (see getDriverHeadshots in app/lib/openf1.js) either lags behind mid-season team
 // changes (still serving a driver's old-team photo) or, for brand-new rookies, only has F1's
 // generic "no photo available" silhouette — so these take priority over the OpenF1 lookup.
 const DRIVER_PHOTO_OVERRIDES = {

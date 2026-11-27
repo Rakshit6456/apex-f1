@@ -2,13 +2,9 @@
 const nextConfig = {
   images: {
     remotePatterns: [
-      { protocol: 'https', hostname: 'cdn-8.motorsport.com' },
-      { protocol: 'https', hostname: 'encrypted-tbn0.gstatic.com' },
-      { protocol: 'https', hostname: 'news.files.bbci.co.uk' },
+      // News thumbnails. The highlights gallery loads its images directly.
       { protocol: 'https', hostname: 'ichef.bbci.co.uk' },
-      { protocol: 'https', hostname: 'media.formula1.com' },
-      { protocol: 'https', hostname: 'www.thetimes.com' },
-      { protocol: 'https', hostname: 'picsum.photos' },
+      { protocol: 'https', hostname: 'news.files.bbci.co.uk' },
     ],
     formats: ['image/avif', 'image/webp'],
     deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048],

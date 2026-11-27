@@ -1,7 +1,7 @@
 "use client";
 import React, { useEffect, useState, useCallback } from 'react';
 import { X, Trophy, Calendar, Flag } from 'lucide-react';
-import { getCircuitInsights } from '../utils/f1Api';
+import { CURRENT_SEASON } from '../lib/season';
 import { getCountryFlag } from '../utils/flags';
 import { formatDateRange } from '../utils/race';
 
@@ -65,8 +65,30 @@ export default function RaceDetailsModal({ race, isOpen, onClose }) {
 function RaceDetailsPanel({ race, onClose }) {
     const [visible, setVisible] = useState(false);
     const sessionInfo = buildSessionRows(race);
-    const [insights, setInsights] = useState(null);
-    const [loading, setLoading] = useState(true);
+    // status: 'loading' | 'ready' | 'error'
+    const [history, setHistory] = useState({ status: 'loading', insights: null });
+    const [attempt, setAttempt] = useState(0);
+    const circuitId = race.Circuit.circuitId;
+
+    useEffect(() => {
+        const controller = new AbortController();
+        fetch(`/api/circuits/${circuitId}`, { signal: controller.signal })
+            .then(res => {
+                if (!res.ok) throw new Error(`HTTP ${res.status}`);
+                return res.json();
+            })
+            .then(insights => setHistory({ status: 'ready', insights }))
+            .catch(error => {
+                if (error.name !== 'AbortError') setHistory({ status: 'error', insights: null });
+            });
+        return () => controller.abort();
+    }, [circuitId, attempt]);
+
+    const retry = () => {
+        setHistory({ status: 'loading', insights: null });
+        setAttempt(n => n + 1);
+    };
+    const { insights } = history;
 
     const close = useCallback(() => {
         setVisible(false);
@@ -76,20 +98,11 @@ function RaceDetailsPanel({ race, onClose }) {
     useEffect(() => {
         const raf = requestAnimationFrame(() => setVisible(true));
 
-        let cancelled = false;
-
-        getCircuitInsights(race.Circuit.circuitId).then(circuitInsights => {
-            if (cancelled) return;
-            setInsights(circuitInsights);
-            setLoading(false);
-        });
-
         const onKey = (e) => { if (e.key === 'Escape') close(); };
         document.addEventListener('keydown', onKey);
         document.body.style.overflow = 'hidden';
 
         return () => {
-            cancelled = true;
             cancelAnimationFrame(raf);
             document.removeEventListener('keydown', onKey);
             document.body.style.overflow = '';
@@ -104,6 +117,9 @@ function RaceDetailsPanel({ race, onClose }) {
             <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" />
 
             <div
+                role="dialog"
+                aria-modal="true"
+                aria-label={race.raceName}
                 className={`relative w-full max-w-2xl max-h-[85vh] overflow-y-auto bg-[#0F0F0F]/95 backdrop-blur-xl border border-white/10 border-t-4 border-t-[#FF1801] rounded-sm shadow-2xl transition-all duration-[250ms] ease-out ${visible ? 'opacity-100 scale-100 translate-y-0' : 'opacity-0 scale-95 translate-y-3'}`}
             >
                 <button
@@ -115,9 +131,9 @@ function RaceDetailsPanel({ race, onClose }) {
                 </button>
 
                 {/* Header */}
-                <div className="p-8 pb-6 border-b border-white/5">
+                <div className="p-5 md:p-8 pb-6 border-b border-white/5">
                     <span className="text-[#FF1801] font-condensed text-xs font-black tracking-[0.3em] uppercase">
-                        Round {race.round.padStart(2, '0')} · 2026 Season
+                        Round {race.round.padStart(2, '0')} · {CURRENT_SEASON} Season
                     </span>
                     <h2 className="mt-2 text-3xl md:text-4xl font-black text-white font-condensed uppercase italic leading-tight pr-10">
                         {getCountryFlag(race.Circuit.Location.country)} {race.raceName}
@@ -128,7 +144,7 @@ function RaceDetailsPanel({ race, onClose }) {
                 </div>
 
                 {/* Session Schedule */}
-                <div className="p-8 pt-6 border-b border-white/5">
+                <div className="p-5 md:p-8 pt-6 border-b border-white/5">
                     <div className="flex items-center gap-2 mb-5">
                         <Calendar size={14} className="text-[#FF1801]" />
                         <h3 className="text-xs font-black tracking-[0.3em] uppercase text-gray-400">
@@ -160,17 +176,24 @@ function RaceDetailsPanel({ race, onClose }) {
                 </div>
 
                 {/* Circuit Insights */}
-                <div className="p-8 pt-6">
+                <div className="p-5 md:p-8 pt-6">
                     <div className="flex items-center gap-2 mb-5">
                         <Trophy size={14} className="text-[#FF1801]" />
                         <h3 className="text-xs font-black tracking-[0.3em] uppercase text-gray-400">Circuit Insights</h3>
                     </div>
 
-                    {loading ? (
+                    {history.status === 'loading' ? (
                         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 animate-pulse">
                             {[0, 1, 2].map(i => <div key={i} className="h-20 bg-white/5 rounded-sm" />)}
                         </div>
-                    ) : !insights || insights.noHistory ? (
+                    ) : history.status === 'error' ? (
+                        <div role="alert" className="px-4 py-4 rounded-sm bg-[#FF1801]/5 border border-[#FF1801]/30 text-sm text-gray-400 flex flex-wrap items-center justify-between gap-3">
+                            Circuit history could not be loaded.
+                            <button type="button" onClick={retry} className="border border-white/20 rounded-sm px-4 py-2 text-xs font-bold uppercase tracking-widest text-white hover:bg-white/10 cursor-pointer">
+                                Try again
+                            </button>
+                        </div>
+                    ) : insights.noHistory ? (
                         <div className="px-4 py-4 rounded-sm bg-white/[0.02] border border-white/5 text-sm text-gray-500 flex items-center gap-2">
                             <Flag size={14} className="text-[#FF1801] shrink-0" />
                             New addition to the calendar — no prior Formula 1 history at this circuit yet.
@@ -181,7 +204,7 @@ function RaceDetailsPanel({ race, onClose }) {
                             <InsightTile
                                 label="Last Year's Winner"
                                 value={insights.lastYearWinner ? insights.lastYearWinner.name : "—"}
-                                sub={insights.lastYearWinner ? insights.lastYearWinner.team : "No 2025 race here"}
+                                sub={insights.lastYearWinner ? insights.lastYearWinner.team : `No ${CURRENT_SEASON - 1} race here`}
                             />
                             <InsightTile
                                 label="Most Successful"

@@ -1,6 +1,30 @@
-"use client";
-import React from "react";
 import Link from "next/link";
+import { CURRENT_SEASON } from '../lib/season';
+import { isRetirement } from '../utils/race';
+
+const driverName = (result) => `${result.Driver.givenName} ${result.Driver.familyName}`;
+
+const summarize = (race, safetyCars) => {
+    const fastest = race.Results.find(r => r.FastestLap?.rank === "1");
+    return {
+        round: race.round,
+        raceName: race.raceName,
+        circuitName: race.Circuit.circuitName,
+        locality: race.Circuit.Location.locality,
+        country: race.Circuit.Location.country,
+        date: race.date,
+        top3: race.Results.slice(0, 3).map(r => ({
+            position: r.position,
+            name: driverName(r),
+            team: r.Constructor?.name || '',
+            time: r.Time?.time || r.status || '',
+        })),
+        fastestLap: fastest ? { driver: driverName(fastest), time: fastest.FastestLap.Time?.time } : null,
+        totalLaps: race.Results[0]?.laps,
+        safetyCars: safetyCars[race.date],
+        retirements: race.Results.filter(r => isRetirement(r.status)).length,
+    };
+};
 
 const StatChip = ({ label, value }) => (
     <div className="flex items-center gap-3 px-4 py-2 bg-black/40 border border-white/10 rounded-full">
@@ -11,7 +35,7 @@ const StatChip = ({ label, value }) => (
 
 const RaceCard = ({ race, isLatest }) => {
     const dateLabel = race.date
-        ? new Date(race.date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })
+        ? new Date(race.date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' })
         : '';
 
     return (
@@ -64,32 +88,32 @@ const RaceCard = ({ race, isLatest }) => {
 
             <div className="mt-6 flex justify-start">
                 <Link
-                    href={`/results?season=2026&round=${race.round}`}
+                    href={`/results?season=${CURRENT_SEASON}&round=${race.round}`}
                     className="text-[10px] uppercase tracking-widest border border-white/20 rounded-full px-4 py-2 text-white hover:bg-white/10 transition-colors"
                 >
-                    Full Standings &rarr;
+                    Full Results &rarr;
                 </Link>
             </div>
         </article>
     );
 };
 
-export default function RecentRaces({ races }) {
-    if (!races || races.length === 0) return null;
+export default function RecentRaces({ races, safetyCars }) {
+    const summaries = races.map(race => summarize(race, safetyCars));
 
     return (
         <section className="bg-[#0F0F0F] py-12 md:py-20 px-6 md:px-8 border-t border-white/5">
             <div className="container mx-auto">
                 <div className="flex flex-col md:flex-row md:items-center justify-between mb-10 gap-6">
                     <div>
-                        <h4 className="text-[#FF1801] text-[10px] md:text-xs font-bold tracking-[0.4em] uppercase mb-2 font-condensed">2026 Season</h4>
+                        <h4 className="text-[#FF1801] text-[10px] md:text-xs font-bold tracking-[0.4em] uppercase mb-2 font-condensed">{CURRENT_SEASON} Season</h4>
                         <h2 className="text-4xl md:text-6xl font-extrabold text-white uppercase italic tracking-tighter font-condensed leading-[0.9]">
                             Recent<br />
                             <span className="text-[#FF1801]">Races</span>
                         </h2>
                     </div>
                     <Link
-                        href="/results?season=2026"
+                        href={`/results?season=${CURRENT_SEASON}`}
                         className="text-xs font-bold uppercase tracking-[0.2em] border border-white/10 rounded-sm px-6 py-3 text-white hover:bg-white/5 transition-colors font-condensed italic skew-x-[-12deg] w-fit"
                     >
                         <span className="block skew-x-[12deg]">All Results &rarr;</span>
@@ -97,7 +121,7 @@ export default function RecentRaces({ races }) {
                 </div>
 
                 <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                    {races.map((race, idx) => (
+                    {summaries.map((race, idx) => (
                         <RaceCard key={`${race.round}-${race.raceName}`} race={race} isLatest={idx === 0} />
                     ))}
                 </div>

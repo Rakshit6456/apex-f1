@@ -1,4 +1,7 @@
 import { Barlow, Barlow_Condensed, Share_Tech_Mono } from "next/font/google";
+import { Analytics } from "@vercel/analytics/next";
+import { SpeedInsights } from "@vercel/speed-insights/next";
+import Navbar from "./components/Navbar";
 import "./globals.css";
 
 const barlow = Barlow({
@@ -20,8 +23,11 @@ const shareTechMono = Share_Tech_Mono({
 });
 
 export const metadata = {
-  title: "Apex F1 | Your Pit Wall Anywhere",
-  description: "Experience Formula 1 with real-time standings and race results.",
+  title: {
+    default: "Apex F1 | Your Pit Wall Anywhere",
+    template: "%s | Apex F1",
+  },
+  description: "Formula 1 standings, race results, championship charts and driver comparisons.",
 };
 
 export default function RootLayout({ children }) {
@@ -30,7 +36,10 @@ export default function RootLayout({ children }) {
       <body
         className={`${barlow.variable} ${barlowCondensed.variable} ${shareTechMono.variable} antialiased`}
       >
+        <Navbar />
         {children}
+        <Analytics />
+        <SpeedInsights />
       </body>
     </html>
   );

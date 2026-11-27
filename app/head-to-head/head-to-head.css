@@ -21,119 +21,6 @@
     min-height: 100vh;
 }
 
-/* Page Header */
-.page-header {
-    padding: 120px 48px 40px;
-    background: var(--dark);
-    border-bottom: 1px solid var(--dark3);
-    position: relative;
-    overflow: hidden;
-}
-
-.page-header::after {
-    content: 'VS';
-    position: absolute;
-    top: 50%;
-    right: 48px;
-    transform: translateY(-50%);
-    font-family: var(--cond);
-    font-size: 200px;
-    font-weight: 900;
-    color: rgba(255, 24, 1, 0.04);
-    letter-spacing: -10px;
-    pointer-events: none;
-}
-
-.header-content {
-    position: relative;
-    z-index: 2;
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    max-width: 1400px;
-    margin: 0 auto;
-}
-
-.header-left {
-    flex: 1;
-}
-
-.page-eyebrow {
-    font-family: var(--mono);
-    font-size: 10px;
-    letter-spacing: 4px;
-    color: var(--red);
-    text-transform: uppercase;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 12px;
-}
-
-.page-eyebrow::before {
-    content: '';
-    display: block;
-    width: 30px;
-    height: 2px;
-    background: var(--red);
-}
-
-.page-title {
-    font-family: var(--cond);
-    font-size: 72px;
-    font-weight: 900;
-    text-transform: uppercase;
-    letter-spacing: -2px;
-    line-height: 1;
-    margin-bottom: 16px;
-}
-
-.page-title span {
-    color: var(--red);
-}
-
-.page-subtitle {
-    font-family: var(--body);
-    font-size: 15px;
-    color: var(--grey);
-    line-height: 1.6;
-    max-width: 600px;
-}
-
-/* Year selector */
-.year-selector {
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-    align-items: flex-end;
-}
-
-.year-label {
-    font-family: var(--mono);
-    font-size: 9px;
-    letter-spacing: 3px;
-    color: var(--grey);
-    text-transform: uppercase;
-}
-
-.year-select {
-    font-family: var(--cond);
-    font-size: 32px;
-    font-weight: 900;
-    color: var(--red);
-    background: var(--dark3);
-    border: 1px solid var(--mid);
-    padding: 12px 20px;
-    cursor: pointer;
-    text-transform: uppercase;
-    letter-spacing: 2px;
-    appearance: none;
-    background-image: url("data:image/svg+xml,%3Csvg width='12' height='8' viewBox='0 0 12 8' fill='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cpath d='M1 1L6 6L11 1' stroke='%23FF1801' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E");
-    background-repeat: no-repeat;
-    background-position: right 16px center;
-    padding-right: 48px;
-}
-
 /* Driver Selector */
 .driver-selector {
     padding: 32px 48px;
@@ -564,18 +451,11 @@
 }
 /* RESPONSIVE STYLES */
 @media (max-width: 1024px) {
-    .page-title { font-size: 56px; }
     .stat-val { padding: 15px 20px; font-size: 28px; }
     .stat-label-cell { width: 140px; }
 }
 
 @media (max-width: 768px) {
-    .page-header { padding: 100px 24px 30px; }
-    .header-content { flex-direction: column; gap: 30px; }
-    .page-title { font-size: 48px; }
-    .year-selector { align-items: flex-start; }
-    .year-select { font-size: 24px; width: 100%; }
-    
     .driver-selector {
         grid-template-columns: 1fr;
         padding: 24px;
@@ -617,10 +497,29 @@
 }
 
 @media (max-width: 480px) {
-    .page-title { font-size: 36px; }
     .driver-lastname { font-size: 28px; }
     .driver-pts { font-size: 36px; }
     .stat-val { font-size: 18px; }
     .stat-label-cell { width: 80px; }
     .stat-label { font-size: 7px; }
+}
+
+/* Selectors and options are real buttons */
+.selector-box,
+.driver-option {
+    width: 100%;
+    text-align: left;
+    color: inherit;
+}
+
+.selector-label,
+.selector-driver-name,
+.selector-team,
+.driver-option-name,
+.driver-option-team {
+    display: block;
+}
+
+.selector-driver-info {
+    min-width: 0;
 }
