@@ -30,12 +30,11 @@ export default async function ReplayPage({ searchParams }) {
                     {selected && <RaceSelect races={races} round={selected.round} />}
                 </PageHeader>
 
-                <div className="px-3 md:px-12 py-6 md:py-10">
+                <div className="px-3 md:px-12 py-3 md:py-4">
                     {replay ? (
                         <>
-                            <h2 className="mb-4 text-2xl md:text-4xl font-black uppercase italic font-condensed">
-                                {replay.raceName} <span className="text-[#FF1801]">· Round {replay.round}</span>
-                            </h2>
+                            {/* The race picker in the header shows this to sighted users. */}
+                            <h2 className="sr-only">{replay.raceName}, round {replay.round}</h2>
                             <ReplayView key={replay.round} replay={replay} />
                         </>
                     ) : (

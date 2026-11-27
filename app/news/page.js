@@ -39,7 +39,7 @@ export default async function NewsPage() {
                     description="Breaking stories, race reports, and insights from the Formula 1 paddock — refreshed every 30 minutes."
                 />
 
-                <section className="bg-[#0A0A0A] py-12 md:py-20 px-4 md:px-12">
+                <section className="bg-[#0A0A0A] py-5 md:py-6 px-4 md:px-12">
                     <div className="container-custom">
                         {source === 'unavailable' ? (
                             <ErrorPanel title="News unavailable" message="The BBC Sport feed could not be loaded. Please try again shortly." />

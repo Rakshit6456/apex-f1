@@ -10,7 +10,7 @@ export const metadata = { title: 'Title Race' };
 
 function SectionTitle({ children, accent }) {
     return (
-        <h2 className="text-3xl md:text-5xl font-black uppercase italic font-condensed">
+        <h2 className="text-2xl md:text-3xl font-black uppercase italic font-condensed">
             {children} <span className="text-[#FF1801]">{accent}</span>
         </h2>
     );
@@ -30,8 +30,8 @@ export default async function ChampionshipPage({ searchParams }) {
                     description="Replay how the points built up, then predict the remaining races and watch the standings move."
                 />
 
-                <section className="py-10 md:py-14" aria-label="Championship progression">
-                    <div className="flex flex-wrap items-end justify-between gap-4 px-3 md:px-12 mb-6">
+                <section className="py-5" aria-label="Championship progression">
+                    <div className="flex flex-wrap items-end justify-between gap-4 px-3 md:px-12 mb-3">
                         <SectionTitle accent="Progression">Points</SectionTitle>
                         <SeasonSelect path="/championship" season={season} />
                     </div>
@@ -40,8 +40,8 @@ export default async function ChampionshipPage({ searchParams }) {
                     </Suspense>
                 </section>
 
-                <section className="py-10 md:py-14 border-t border-white/5" aria-label="Title calculator">
-                    <div className="px-3 md:px-12 mb-6">
+                <section className="py-6 md:py-8 border-t border-white/5" aria-label="Title calculator">
+                    <div className="px-3 md:px-12 mb-4">
                         <SectionTitle accent="Calculator">{CURRENT_SEASON} Title</SectionTitle>
                     </div>
                     <Suspense fallback={<Spinner label="Loading calculator" />}>

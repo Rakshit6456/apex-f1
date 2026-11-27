@@ -67,7 +67,7 @@ export default function ReplayView({ replay }) {
     };
 
     return (
-        <div className="space-y-4">
+        <div className="space-y-3">
             {/* Controls stay within reach while scrolling through the views */}
             <div className="sticky top-[72px] z-30 rounded-lg border border-white/10 bg-[#111]/95 backdrop-blur-md p-2 md:p-3">
                 <div className="flex flex-wrap items-center gap-1 sm:gap-1.5 md:gap-2">

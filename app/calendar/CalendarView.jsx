@@ -63,33 +63,33 @@ export default function CalendarView({ races, source, serverNow }) {
 
             {/* Next Race Banner */}
             {nextRace && (
-                <section className="bg-gradient-to-r from-[#8B0000] to-[#FF1801] py-10 md:py-12 px-6 md:px-12 border-b border-white/10 relative overflow-hidden">
-                    <div className="container-custom flex flex-col lg:flex-row items-center justify-between gap-8 relative z-10">
+                <section className="bg-gradient-to-r from-[#8B0000] to-[#FF1801] py-4 px-6 md:px-12 border-b border-white/10 relative overflow-hidden">
+                    <div className="container-custom flex flex-col lg:flex-row items-center justify-between gap-3 lg:gap-8 relative z-10">
                         <div className="text-center lg:text-left">
                             <span className="text-white/60 font-condensed text-[10px] tracking-[0.4em] uppercase font-bold">Next Race</span>
-                            <h2 className="text-3xl md:text-4xl font-black text-white font-condensed uppercase italic tracking-tight">{nextRace.raceName}</h2>
+                            <h2 className="text-2xl md:text-3xl font-black text-white font-condensed uppercase italic tracking-tight">{nextRace.raceName}</h2>
                             <p className="text-white/80 font-condensed tracking-widest text-[10px] md:text-xs uppercase mt-1">
                                 {getCountryFlag(nextRace.Circuit.Location.country)} {nextRace.Circuit.Location.locality}, {nextRace.Circuit.Location.country} · Round {nextRace.round}
                             </p>
                         </div>
 
-                        <div className="flex space-x-4 md:space-x-6 items-center bg-black/20 backdrop-blur-md p-4 md:p-6 rounded-sm border border-white/10">
+                        <div className="flex space-x-4 md:space-x-6 items-center bg-black/20 backdrop-blur-md px-5 py-2.5 rounded-sm border border-white/10">
                             <div className="text-center">
-                                <span className="block text-2xl md:text-4xl font-black text-white font-condensed leading-none">
+                                <span className="block text-2xl md:text-3xl font-black text-white font-condensed leading-none">
                                     {String(countdown.days).padStart(2, '0')}
                                 </span>
                                 <span className="text-[9px] md:text-[10px] text-white/50 font-bold tracking-widest uppercase">Days</span>
                             </div>
                             <div className="h-8 md:h-10 w-[1px] bg-white/10"></div>
                             <div className="text-center">
-                                <span className="block text-2xl md:text-4xl font-black text-white font-condensed leading-none">
+                                <span className="block text-2xl md:text-3xl font-black text-white font-condensed leading-none">
                                     {String(countdown.hours).padStart(2, '0')}
                                 </span>
                                 <span className="text-[9px] md:text-[10px] text-white/50 font-bold tracking-widest uppercase">Hrs</span>
                             </div>
                             <div className="h-8 md:h-10 w-[1px] bg-white/10"></div>
                             <div className="text-center">
-                                <span className="block text-2xl md:text-4xl font-black text-white font-condensed leading-none">
+                                <span className="block text-2xl md:text-3xl font-black text-white font-condensed leading-none">
                                     {String(countdown.minutes).padStart(2, '0')}
                                 </span>
                                 <span className="text-[9px] md:text-[10px] text-white/50 font-bold tracking-widest uppercase">Min</span>
@@ -106,35 +106,29 @@ export default function CalendarView({ races, source, serverNow }) {
                 </section>
             )}
 
-            {/* Season Progress */}
-            <section className="py-12 px-6 md:px-12 bg-[#0D0D0D] border-b border-white/5">
-                <div className="container-custom">
-                    <div className="flex flex-col sm:flex-row justify-between items-start sm:items-end mb-6 gap-4">
-                        <h3 className="text-2xl font-black text-white font-condensed italic uppercase tracking-tight">Season Progress</h3>
-                        <div className="flex gap-8 md:gap-12">
-                            <div className="text-right">
-                                <div className="text-2xl md:text-3xl font-black text-white font-condensed items-baseline">{completedRaces}</div>
-                                <div className="text-[9px] text-gray-500 font-bold tracking-widest uppercase">Races Done</div>
-                            </div>
-                            <div className="text-right">
-                                <div className="text-2xl md:text-3xl font-black text-[#FF1801] font-condensed items-baseline">{remainingRaces}</div>
-                                <div className="text-[9px] text-gray-500 font-bold tracking-widest uppercase">Races Left</div>
-                            </div>
-                        </div>
-                    </div>
-                    <div className="h-4 bg-white/5 border border-white/10 relative overflow-hidden">
+            {/* Season Progress (the race counts are in the page header) */}
+            <section className="py-3 px-6 md:px-12 bg-[#0D0D0D] border-b border-white/5">
+                <div className="container-custom flex items-center gap-4">
+                    <h3 className="text-sm font-black text-white font-condensed italic uppercase tracking-wide whitespace-nowrap">Season Progress</h3>
+                    <div
+                        role="progressbar"
+                        aria-label="Season progress"
+                        aria-valuemin={0}
+                        aria-valuemax={races.length}
+                        aria-valuenow={completedRaces}
+                        className="flex-1 h-2 bg-white/5 border border-white/10 relative overflow-hidden"
+                    >
                         <div
-                            className="absolute left-0 top-0 bottom-0 bg-gradient-to-r from-[#8B0000] to-[#FF1801] transition-all duration-1000 ease-out flex items-center justify-end px-4"
+                            className="absolute left-0 top-0 bottom-0 bg-gradient-to-r from-[#8B0000] to-[#FF1801] transition-all duration-1000 ease-out"
                             style={{ width: `${progress}%` }}
-                        >
-                            <span className="text-[10px] md:text-xs font-black text-white font-condensed italic">{Math.round(progress)}%</span>
-                        </div>
+                        />
                     </div>
+                    <span className="text-sm font-black text-white font-condensed italic tabular-nums">{Math.round(progress)}%</span>
                 </div>
             </section>
 
             {/* Filters */}
-            <div className="relative z-40 bg-[#0A0A0A] py-6 px-6 md:px-12 border-b border-white/5">
+            <div className="relative z-40 bg-[#0A0A0A] py-3 px-6 md:px-12 border-b border-white/5">
                 <div className="container-custom flex justify-center md:justify-end">
                     <div className="flex items-center space-x-4 md:space-x-6 w-full md:w-auto overflow-x-auto pb-2 md:pb-0 whitespace-nowrap">
                         <span className="text-[10px] text-gray-500 font-bold tracking-widest uppercase">Filter:</span>
@@ -155,7 +149,7 @@ export default function CalendarView({ races, source, serverNow }) {
             </div>
 
             {/* Grid */}
-            <section className="py-12 md:py-20 px-6 md:px-12">
+            <section className="py-5 md:py-6 px-6 md:px-12">
                 <div className="container-custom grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                     {filteredRaces.map((race, index) => {
                         const isPast = hasRaceFinished(race, now);
@@ -227,8 +221,8 @@ export default function CalendarView({ races, source, serverNow }) {
 function Stat({ label, val, color }) {
     return (
         <div className="flex flex-col">
-            <div className={`text-4xl md:text-5xl font-black ${color} font-condensed italic leading-none`}>{val}</div>
-            <div className="text-[9px] text-gray-600 font-bold tracking-[0.3em] uppercase mt-2">{label}</div>
+            <div className={`text-3xl md:text-4xl font-black ${color} font-condensed italic leading-none`}>{val}</div>
+            <div className="text-[9px] text-gray-600 font-bold tracking-[0.3em] uppercase mt-1">{label}</div>
         </div>
     );
 }

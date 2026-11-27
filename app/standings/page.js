@@ -26,7 +26,7 @@ export default async function StandingsPage({ searchParams }) {
                     watermark={String(CURRENT_SEASON)}
                 />
 
-                <nav aria-label="Standings type" className="flex justify-center gap-3 md:gap-4 my-8 md:my-12 px-3">
+                <nav aria-label="Standings type" className="flex justify-center gap-3 md:gap-4 my-4 px-3">
                     {TABS.map(tab => (
                         <Link
                             key={tab.view}

@@ -80,7 +80,7 @@ export default function ProgressionChart({ rounds, drivers, constructors }) {
     });
 
     const compact = width < 640;
-    const height = compact ? 300 : 440;
+    const height = compact ? 280 : 340; // short enough to see whole on a laptop screen
     const margin = { top: 14, bottom: 28, left: 38, right: compact ? 14 : kind === 'drivers' ? 56 : 104 };
     const plotWidth = Math.max(width - margin.left - margin.right, 50);
     const plotHeight = height - margin.top - margin.bottom;

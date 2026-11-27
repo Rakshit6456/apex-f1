@@ -9,19 +9,27 @@ const PAD = 45;
 // Cars are placed from their lap times, so positions within a lap are estimates.
 export default function TrackMap({ replay, timeline, clock, selected, onSelect, showNames }) {
     const [width, setWidth] = useState(700);
+    const [maxHeight, setMaxHeight] = useState(620);
     const frame = useRef(null);
 
     useEffect(() => {
         const observer = new ResizeObserver(([entry]) => setWidth(entry.contentRect.width));
         observer.observe(frame.current);
-        return () => observer.disconnect();
+        // Keep the whole circuit on screen below the playback controls.
+        const fit = () => setMaxHeight(Math.min(620, Math.max(320, window.innerHeight - 300)));
+        fit();
+        window.addEventListener('resize', fit);
+        return () => {
+            observer.disconnect();
+            window.removeEventListener('resize', fit);
+        };
     }, []);
 
     const { track, drivers, totalLaps } = replay;
     const path = useMemo(() => smoothTrack(track), [track]); // where the cars drive
     const boxWidth = Math.max(...track.map(p => p[0])) + PAD * 2;
     const boxHeight = Math.max(...track.map(p => p[1])) + PAD * 2;
-    const height = Math.min(width * (boxHeight / boxWidth), 620);
+    const height = Math.min(width * (boxHeight / boxWidth), maxHeight);
     // Track units per screen pixel, so dots and labels keep a readable size.
     const unit = Math.max(boxWidth / width, boxHeight / height);
     const compact = width < 560;
