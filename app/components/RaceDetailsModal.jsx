@@ -1,8 +1,9 @@
 "use client";
 import React, { useEffect, useState, useCallback } from 'react';
 import { X, Trophy, Calendar, Flag } from 'lucide-react';
-import { getSeasonSchedule, getCircuitInsights } from '../utils/f1Api';
-import { CIRCUIT_IDS } from '../data/circuitIds';
+import { getCircuitInsights } from '../utils/f1Api';
+import { getCountryFlag } from '../utils/flags';
+import { formatDateRange } from '../utils/race';
 
 function formatSession(date, time) {
     if (!date) return null;
@@ -30,21 +31,20 @@ function buildSessionRows(raceData) {
 
     const isSprint = !!raceData.Sprint;
     const push = (rows, label, session) => {
-        if (session?.date) rows.push({ label, when: formatSession(session.date, session.time) });
+        if (session?.date) {
+            rows.push({ label, start: `${session.date}T${session.time || ''}`, when: formatSession(session.date, session.time) });
+        }
     };
 
     const rows = [];
-    if (isSprint) {
-        push(rows, 'Practice 1', raceData.FirstPractice);
-        push(rows, 'Qualifying', raceData.Qualifying);
-        push(rows, 'Sprint Qualifying', raceData.SprintQualifying || raceData.SprintShootout);
-        push(rows, 'Sprint', raceData.Sprint);
-    } else {
-        push(rows, 'Practice 1', raceData.FirstPractice);
-        push(rows, 'Practice 2', raceData.SecondPractice);
-        push(rows, 'Practice 3', raceData.ThirdPractice);
-        push(rows, 'Qualifying', raceData.Qualifying);
-    }
+    push(rows, 'Practice 1', raceData.FirstPractice);
+    push(rows, 'Practice 2', raceData.SecondPractice);
+    push(rows, 'Practice 3', raceData.ThirdPractice);
+    push(rows, 'Sprint Qualifying', raceData.SprintQualifying || raceData.SprintShootout);
+    push(rows, 'Sprint', raceData.Sprint);
+    push(rows, 'Qualifying', raceData.Qualifying);
+    // The weekend order differs between formats and seasons, so sort by start time.
+    rows.sort((a, b) => a.start.localeCompare(b.start));
     // Only trust a detailed breakdown if the API actually gave us at least
     // one practice/qualifying session — otherwise we only know the race date.
     const detailed = rows.length > 0;
@@ -64,7 +64,7 @@ export default function RaceDetailsModal({ race, isOpen, onClose }) {
 
 function RaceDetailsPanel({ race, onClose }) {
     const [visible, setVisible] = useState(false);
-    const [sessionInfo, setSessionInfo] = useState({ rows: [], isSprint: false, detailed: false });
+    const sessionInfo = buildSessionRows(race);
     const [insights, setInsights] = useState(null);
     const [loading, setLoading] = useState(true);
 
@@ -77,19 +77,12 @@ function RaceDetailsPanel({ race, onClose }) {
         const raf = requestAnimationFrame(() => setVisible(true));
 
         let cancelled = false;
-        const circuitId = CIRCUIT_IDS[race.round] || null;
 
-        (async () => {
-            const [schedule, circuitInsights] = await Promise.all([
-                getSeasonSchedule('2026'),
-                getCircuitInsights(circuitId),
-            ]);
+        getCircuitInsights(race.Circuit.circuitId).then(circuitInsights => {
             if (cancelled) return;
-            const liveRace = schedule.find(r => r.round === race.round);
-            setSessionInfo(buildSessionRows(liveRace));
             setInsights(circuitInsights);
             setLoading(false);
-        })();
+        });
 
         const onKey = (e) => { if (e.key === 'Escape') close(); };
         document.addEventListener('keydown', onKey);
@@ -102,17 +95,6 @@ function RaceDetailsPanel({ race, onClose }) {
             document.body.style.overflow = '';
         };
     }, [race, close]);
-
-    const getFlagEmoji = (country) => {
-        const flags = {
-            "Australia": "🇦🇺", "China": "🇨🇳", "Japan": "🇯🇵", "Bahrain": "🇧🇭", "Saudi Arabia": "🇸🇦",
-            "USA": "🇺🇸", "United States": "🇺🇸", "Italy": "🇮🇹", "Monaco": "🇲🇨", "Spain": "🇪🇸",
-            "Canada": "🇨🇦", "Austria": "🇦🇹", "UK": "🇬🇧", "Great Britain": "🇬🇧", "Belgium": "🇧🇪",
-            "Hungary": "🇭🇺", "Netherlands": "🇳🇱", "Azerbaijan": "🇦🇿", "Singapore": "🇸🇬",
-            "Mexico": "🇲🇽", "Brazil": "🇧🇷", "Qatar": "🇶🇦", "Abu Dhabi": "🇦🇪", "United Arab Emirates": "🇦🇪"
-        };
-        return flags[country] || "🏁";
-    };
 
     return (
         <div
@@ -138,7 +120,7 @@ function RaceDetailsPanel({ race, onClose }) {
                         Round {race.round.padStart(2, '0')} · 2026 Season
                     </span>
                     <h2 className="mt-2 text-3xl md:text-4xl font-black text-white font-condensed uppercase italic leading-tight pr-10">
-                        {getFlagEmoji(race.Circuit.Location.country)} {race.raceName}
+                        {getCountryFlag(race.Circuit.Location.country)} {race.raceName}
                     </h2>
                     <p className="mt-1 text-gray-500 font-condensed text-sm uppercase tracking-widest">
                         {race.Circuit.circuitName} · {race.Circuit.Location.locality}, {race.Circuit.Location.country}
@@ -154,11 +136,7 @@ function RaceDetailsPanel({ race, onClose }) {
                         </h3>
                     </div>
 
-                    {loading ? (
-                        <div className="space-y-3 animate-pulse">
-                            {[0, 1, 2].map(i => <div key={i} className="h-10 bg-white/5 rounded-sm" />)}
-                        </div>
-                    ) : sessionInfo.detailed ? (
+                    {sessionInfo.detailed ? (
                         <div className="space-y-2">
                             {sessionInfo.rows.map((row) => (
                                 <div
@@ -176,7 +154,7 @@ function RaceDetailsPanel({ race, onClose }) {
                         </div>
                     ) : (
                         <div className="px-4 py-4 rounded-sm bg-white/[0.02] border border-white/5 text-sm text-gray-500">
-                            {race.dateRange || race.date} — detailed session times will be confirmed closer to the race weekend.
+                            {formatDateRange(race)} — detailed session times will be confirmed closer to the race weekend.
                         </div>
                     )}
                 </div>

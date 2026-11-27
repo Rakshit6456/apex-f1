@@ -89,3 +89,15 @@ const NATIONALITY_CODES = {
 };
 
 export const getNationalityCode = (nationality) => NATIONALITY_CODES[nationality] || nationality?.slice(0, 3).toUpperCase() || '—';
+
+// Keyed by Circuit.Location.country as the API spells it.
+const COUNTRY_FLAGS = {
+    Argentina: '🇦🇷', Australia: '🇦🇺', Austria: '🇦🇹', Azerbaijan: '🇦🇿', Bahrain: '🇧🇭',
+    Belgium: '🇧🇪', Brazil: '🇧🇷', Canada: '🇨🇦', China: '🇨🇳', France: '🇫🇷', Germany: '🇩🇪',
+    Hungary: '🇭🇺', India: '🇮🇳', Italy: '🇮🇹', Japan: '🇯🇵', Korea: '🇰🇷', Malaysia: '🇲🇾',
+    Mexico: '🇲🇽', Monaco: '🇲🇨', Netherlands: '🇳🇱', Portugal: '🇵🇹', Qatar: '🇶🇦', Russia: '🇷🇺',
+    'Saudi Arabia': '🇸🇦', Singapore: '🇸🇬', Spain: '🇪🇸', Turkey: '🇹🇷', UAE: '🇦🇪',
+    'United Arab Emirates': '🇦🇪', UK: '🇬🇧', 'United Kingdom': '🇬🇧', USA: '🇺🇸', 'United States': '🇺🇸',
+};
+
+export const getCountryFlag = (country) => COUNTRY_FLAGS[country] || '🏁';

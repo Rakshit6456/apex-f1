@@ -4,6 +4,8 @@ import React, { useState, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
 import Navbar from '../components/Navbar';
 import { getSeasonSchedule, getRaceResults, getPracticeSessionResults } from '../utils/f1Api';
+import { getCountryFlag } from '../utils/flags';
+import { hasRaceFinished, isRetirement } from '../utils/race';
 import './results.css';
 
 const seasons = Array.from({ length: 2026 - 2005 + 1 }, (_, i) => 2026 - i);
@@ -46,44 +48,6 @@ const getTeamColor = (teamName) => {
     return colors[teamName] || '#AAAAAA';
 };
 
-const getFlagEmoji = (country) => {
-    const flags = {
-        'Australia': '🇦🇺',
-        'Bahrain': '🇧🇭',
-        'Saudi Arabia': '🇸🇦',
-        'Japan': '🇯🇵',
-        'China': '🇨🇳',
-        'USA': '🇺🇸',
-        'United States': '🇺🇸',
-        'Miami': '🇺🇸',
-        'Italy': '🇮🇹',
-        'Monaco': '🇲🇨',
-        'Canada': '🇨🇦',
-        'Spain': '🇪🇸',
-        'Austria': '🇦🇹',
-        'UK': '🇬🇧',
-        'United Kingdom': '🇬🇧',
-        'Hungary': '🇭🇺',
-        'Belgium': '🇧🇪',
-        'Netherlands': '🇳🇱',
-        'Azerbaijan': '🇦🇿',
-        'Singapore': '🇸🇬',
-        'Mexico': '🇲🇽',
-        'Brazil': '🇧🇷',
-        'Qatar': '🇶🇦',
-        'UAE': '🇦🇪',
-        'France': '🇫🇷',
-        'Germany': '🇩🇪',
-        'Russia': '🇷🇺',
-        'Turkey': '🇹🇷',
-        'Portugal': '🇵🇹',
-        'Korea': '🇰🇷',
-        'India': '🇮🇳',
-        'Malaysia': '🇲🇾',
-    };
-    return flags[country] || '🏁';
-};
-
 function ResultsContent() {
     const searchParams = useSearchParams();
     const paramSeason = searchParams.get('season');
@@ -109,7 +73,7 @@ function ResultsContent() {
                     setSelectedRound(paramRound);
                     setParamsLoaded(true);
                 } else {
-                    const latestCompleted = [...data].reverse().find(r => new Date(r.date) < new Date());
+                    const latestCompleted = [...data].reverse().find(r => hasRaceFinished(r));
                     setSelectedRound(latestCompleted ? latestCompleted.round : data[0].round);
                 }
             } else {
@@ -152,7 +116,7 @@ function ResultsContent() {
     const p3 = podium[2];
 
     const fastestLapResult = raceData?.Results?.find(r => r.FastestLap?.rank === "1");
-    const retirements = raceData?.Results?.filter(r => r.status !== "Finished" && !r.status.startsWith("+")) || [];
+    const retirements = raceData?.Results?.filter(r => isRetirement(r.status)) || [];
 
     return (
         <main className="results-container bg-[#0A0A0A] min-h-screen text-white font-sans selection:bg-[#FF1801] selection:text-white">
@@ -172,7 +136,7 @@ function ResultsContent() {
                         <div className="header-stats">
                             <div className="header-stat">
                                 <div className="header-stat-val" style={{ color: 'var(--yellow)' }}>
-                                    {schedule.filter(r => new Date(r.date) < new Date()).length}
+                                    {schedule.filter(r => hasRaceFinished(r)).length}
                                 </div>
                                 <div className="header-stat-label">RACES COMPLETE</div>
                             </div>
@@ -224,7 +188,7 @@ function ResultsContent() {
                     {/* RACE HEADER */}
                     <section className="race-header-banner fade-up">
                         <div className="race-info-left">
-                            <div className="race-flag-big">{getFlagEmoji(raceData.Circuit.Location.country)}</div>
+                            <div className="race-flag-big">{getCountryFlag(raceData.Circuit.Location.country)}</div>
                             <div className="race-title-big">{raceData.raceName}</div>
                             <div className="race-location-big">
                                 {raceData.Circuit.Location.locality}, {raceData.Circuit.Location.country} · Round {raceData.round}
@@ -343,9 +307,9 @@ function ResultsContent() {
                                         <td><div style={{ fontFamily: 'var(--mono)', fontSize: '14px' }}>{result.laps}</div></td>
                                         <td>
                                             <div style={{ fontFamily: 'var(--mono)', fontSize: '14px', color: 'var(--grey)' }}>
-                                                {result.grid}
-                                                {parseInt(result.grid) > parseInt(result.position) && <span className="r-change">↑{parseInt(result.grid) - parseInt(result.position)}</span>}
-                                                {parseInt(result.grid) < parseInt(result.position) && <span className="r-change down">↓{parseInt(result.position) - parseInt(result.grid)}</span>}
+                                                {result.grid === "0" ? 'PIT' : result.grid}
+                                                {parseInt(result.grid) > 0 && parseInt(result.grid) > parseInt(result.position) && <span className="r-change">↑{parseInt(result.grid) - parseInt(result.position)}</span>}
+                                                {parseInt(result.grid) > 0 && parseInt(result.grid) < parseInt(result.position) && <span className="r-change down">↓{parseInt(result.position) - parseInt(result.grid)}</span>}
                                                 {parseInt(result.grid) === parseInt(result.position) && <span className="r-change same">—</span>}
                                             </div>
                                         </td>

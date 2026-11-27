@@ -4,36 +4,28 @@ import Navbar from "../components/Navbar";
 import PageHeader from "../components/PageHeader";
 import PageWrapper from "../components/PageWrapper";
 import RaceDetailsModal from "../components/RaceDetailsModal";
-import { getFullSchedule2026, getNextRace } from '../utils/f1Api';
+import { getSeasonSchedule } from '../utils/f1Api';
+import { getCountryFlag } from '../utils/flags';
+import { getRaceStart, hasRaceFinished, formatDateRange } from '../utils/race';
 
 export default function CalendarPage() {
     const [races, setRaces] = useState([]);
-    const [nextRace, setNextRace] = useState(null);
     const [filter, setFilter] = useState('ALL'); // ALL, UPCOMING, PAST
     const [loading, setLoading] = useState(true);
-    const [mounted, setMounted] = useState(false);
-    const [now, setNow] = useState(new Date());
+    const [now, setNow] = useState(() => new Date());
     const [selectedRace, setSelectedRace] = useState(null);
 
     useEffect(() => {
-        setMounted(true);
-        setNow(new Date());
-        const fetchData = async () => {
-            try {
-                const schedule = getFullSchedule2026();
-                const next = schedule.find(r => new Date(r.date) >= now) || schedule[0];
-                setRaces(schedule);
-                setNextRace(next);
-            } catch (error) {
-                console.error("Error fetching data:", error);
-            } finally {
-                setLoading(false);
-            }
-        };
-        fetchData();
+        getSeasonSchedule('2026').then(schedule => {
+            setRaces(schedule);
+            setNow(new Date());
+            setLoading(false);
+        });
+        const timer = setInterval(() => setNow(new Date()), 60000);
+        return () => clearInterval(timer);
     }, []);
 
-    if (!mounted || loading) {
+    if (loading) {
         return (
             <div className="bg-[#0A0A0A] min-h-screen flex items-center justify-center">
                 <div className="text-[#FF1801] font-black font-condensed animate-pulse text-2xl tracking-[0.5em]">LOADING CALENDAR...</div>
@@ -41,26 +33,24 @@ export default function CalendarPage() {
         );
     }
 
+    const nextRace = races.find(r => !hasRaceFinished(r, now)) || null;
+
     const filteredRaces = races.filter(race => {
-        const raceDate = new Date(race.date);
-        if (filter === 'UPCOMING') return raceDate >= now || race.round === nextRace?.round;
-        if (filter === 'PAST') return raceDate < now && race.round !== nextRace?.round;
+        if (filter === 'UPCOMING') return !hasRaceFinished(race, now);
+        if (filter === 'PAST') return hasRaceFinished(race, now);
         return true;
     });
 
-    const completedRaces = races.filter(r => new Date(r.date) < now).length;
+    const completedRaces = races.filter(r => hasRaceFinished(r, now)).length;
     const remainingRaces = races.length - completedRaces;
-    const progress = (completedRaces / races.length) * 100;
+    const progress = races.length ? (completedRaces / races.length) * 100 : 0;
+    const countryCount = new Set(races.map(r => r.Circuit.Location.country)).size;
 
-    const getFlagEmoji = (country) => {
-        const flags = {
-            "Australia": "🇦🇺", "China": "🇨🇳", "Japan": "🇯🇵", "Bahrain": "🇧🇭", "Saudi Arabia": "🇸🇦",
-            "USA": "🇺🇸", "United States": "🇺🇸", "Italy": "🇮🇹", "Monaco": "🇲🇨", "Spain": "🇪🇸",
-            "Canada": "🇨🇦", "Austria": "🇦🇹", "UK": "🇬🇧", "Great Britain": "🇬🇧", "Belgium": "🇧🇪",
-            "Hungary": "🇭🇺", "Netherlands": "🇳🇱", "Azerbaijan": "🇦🇿", "Singapore": "🇸🇬",
-            "Mexico": "🇲🇽", "Brazil": "🇧🇷", "Qatar": "🇶🇦", "Abu Dhabi": "🇦🇪", "United Arab Emirates": "🇦🇪"
-        };
-        return flags[country] || "🏁";
+    const msToNext = nextRace ? Math.max(0, getRaceStart(nextRace) - now) : 0;
+    const countdown = {
+        days: Math.floor(msToNext / (1000 * 60 * 60 * 24)),
+        hours: Math.floor(msToNext / (1000 * 60 * 60)) % 24,
+        minutes: Math.floor(msToNext / (1000 * 60)) % 60,
     };
 
     return (
@@ -72,7 +62,7 @@ export default function CalendarPage() {
                     subtitle="Calendar"
                     eyebrow="World Championship Schedule"
                     watermark="2026"
-                    description="24 rounds across 21 countries. Follow the complete 2026 F1 season schedule with all circuits and dates."
+                    description={`${races.length} rounds across ${countryCount} countries. Follow the complete 2026 F1 season schedule with all circuits and dates.`}
                 >
                     <Stat label="TOTAL RACES" val={races.length} color="text-white" />
                     <Stat label="COMPLETED" val={completedRaces} color="text-yellow-400" />
@@ -87,28 +77,28 @@ export default function CalendarPage() {
                             <span className="text-white/60 font-condensed text-[10px] tracking-[0.4em] uppercase font-bold">Next Race</span>
                             <h2 className="text-3xl md:text-4xl font-black text-white font-condensed uppercase italic tracking-tight">{nextRace.raceName}</h2>
                             <p className="text-white/80 font-condensed tracking-widest text-[10px] md:text-xs uppercase mt-1">
-                                {getFlagEmoji(nextRace.Circuit.Location.country)} {nextRace.Circuit.Location.locality}, {nextRace.Circuit.Location.country} · Round {nextRace.round}
+                                {getCountryFlag(nextRace.Circuit.Location.country)} {nextRace.Circuit.Location.locality}, {nextRace.Circuit.Location.country} · Round {nextRace.round}
                             </p>
                         </div>
 
                         <div className="flex space-x-4 md:space-x-6 items-center bg-black/20 backdrop-blur-md p-4 md:p-6 rounded-sm border border-white/10">
                             <div className="text-center">
                                 <span className="block text-2xl md:text-4xl font-black text-white font-condensed leading-none">
-                                    {Math.floor((new Date(nextRace.date) - now) / (1000 * 60 * 60 * 24)).toString().padStart(2, '0')}
+                                    {String(countdown.days).padStart(2, '0')}
                                 </span>
                                 <span className="text-[9px] md:text-[10px] text-white/50 font-bold tracking-widest uppercase">Days</span>
                             </div>
                             <div className="h-8 md:h-10 w-[1px] bg-white/10"></div>
                             <div className="text-center">
                                 <span className="block text-2xl md:text-4xl font-black text-white font-condensed leading-none">
-                                    {Math.floor(((new Date(nextRace.date) - now) % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60)).toString().padStart(2, '0')}
+                                    {String(countdown.hours).padStart(2, '0')}
                                 </span>
                                 <span className="text-[9px] md:text-[10px] text-white/50 font-bold tracking-widest uppercase">Hrs</span>
                             </div>
                             <div className="h-8 md:h-10 w-[1px] bg-white/10"></div>
                             <div className="text-center">
                                 <span className="block text-2xl md:text-4xl font-black text-white font-condensed leading-none">
-                                    {Math.floor(((new Date(nextRace.date) - now) % (1000 * 60 * 60)) / (1000 * 60)).toString().padStart(2, '0')}
+                                    {String(countdown.minutes).padStart(2, '0')}
                                 </span>
                                 <span className="text-[9px] md:text-[10px] text-white/50 font-bold tracking-widest uppercase">Min</span>
                             </div>
@@ -116,7 +106,7 @@ export default function CalendarPage() {
 
                         <div className="text-center lg:text-right">
                             <div className="text-lg md:text-xl font-black text-white font-condensed tracking-widest uppercase italic">
-                                {new Date(nextRace.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' })}
+                                {new Date(nextRace.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' })}
                             </div>
                             <div className="text-[9px] md:text-[10px] text-white/60 font-condensed tracking-[0.1em] md:tracking-[0.2em] uppercase font-bold mt-1 max-w-[200px] md:max-w-none mx-auto">// {nextRace.Circuit.circuitName}</div>
                         </div>
@@ -184,7 +174,7 @@ export default function CalendarPage() {
             <section className="py-12 md:py-20 px-6 md:px-12">
                 <div className="container-custom grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                     {filteredRaces.map((race, index) => {
-                        const isPast = new Date(race.date) < now && race.round !== nextRace?.round;
+                        const isPast = hasRaceFinished(race, now);
                         const isNext = race.round === nextRace?.round;
 
                         return (
@@ -211,20 +201,20 @@ export default function CalendarPage() {
                                         </span>
                                     </div>
 
-                                    <div className="text-4xl mb-4">{getFlagEmoji(race.Circuit.Location.country)}</div>
+                                    <div className="text-4xl mb-4">{getCountryFlag(race.Circuit.Location.country)}</div>
                                     <h3 className="text-3xl font-black text-white font-condensed uppercase italic leading-tight mb-1 group-hover:text-[#FF1801] transition-colors">{race.raceName}</h3>
                                     <p className="text-gray-500 font-condensed text-sm uppercase tracking-widest mb-8">{race.Circuit.Location.locality}, {race.Circuit.Location.country}</p>
 
                                     <div className="flex justify-between items-end">
                                         <div>
                                             <div className={`text-xl font-black font-condensed uppercase italic ${isNext ? 'text-[#FF1801]' : 'text-gray-300'}`}>
-                                                {race.dateRange || new Date(race.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short' })}
+                                                {formatDateRange(race)}
                                             </div>
                                             <div className="text-xs text-gray-500 font-bold tracking-widest uppercase">2026</div>
                                         </div>
                                         {!isPast && (
                                             <div className={`text-xs font-black uppercase tracking-widest ${isNext ? 'text-[#FF1801]' : 'text-gray-600'}`}>
-                                                IN {Math.ceil((new Date(race.date) - now) / (1000 * 60 * 60 * 24))} DAYS
+                                                {getRaceStart(race) > now ? `IN ${Math.ceil((getRaceStart(race) - now) / (1000 * 60 * 60 * 24))} DAYS` : 'RACE DAY'}
                                             </div>
                                         )}
                                     </div>

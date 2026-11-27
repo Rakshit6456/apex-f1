@@ -37,27 +37,31 @@ export default function HeadToHead() {
 
     // Fetch stats when drivers change
     useEffect(() => {
+        let cancelled = false; // ignore replies for a driver that is no longer selected
         const fetchStats = async () => {
             if (driver1) {
                 setLoading(true);
                 const s1 = await getDriverComparisonStats(selectedYear, driver1.driverId);
-                setStats1(s1);
+                if (!cancelled) setStats1(s1);
                 setLoading(false);
             }
         };
         fetchStats();
+        return () => { cancelled = true; };
     }, [driver1, selectedYear]);
 
     useEffect(() => {
+        let cancelled = false; // ignore replies for a driver that is no longer selected
         const fetchStats = async () => {
             if (driver2) {
                 setLoading(true);
                 const s2 = await getDriverComparisonStats(selectedYear, driver2.driverId);
-                setStats2(s2);
+                if (!cancelled) setStats2(s2);
                 setLoading(false);
             }
         };
         fetchStats();
+        return () => { cancelled = true; };
     }, [driver2, selectedYear]);
 
     const filteredDrivers = useMemo(() => {
@@ -78,10 +82,13 @@ export default function HeadToHead() {
     };
 
     const selectDriver = (driver) => {
-        if (modalSlot === 1) {
+        // Clear the old figures so they are never shown under the new name.
+        if (modalSlot === 1 && driver.driverId !== driver1?.driverId) {
             setDriver1(driver);
-        } else {
+            setStats1(null);
+        } else if (modalSlot === 2 && driver.driverId !== driver2?.driverId) {
             setDriver2(driver);
+            setStats2(null);
         }
         setModalOpen(false);
     };
@@ -89,15 +96,8 @@ export default function HeadToHead() {
     const getWinner = (val1, val2, lowIsBetter = false) => {
         if (!val1 || !val2 || val1 === val2 || val1 === 'N/A' || val2 === 'N/A') return '';
 
-        // Clean strings like "1:21.345" for comparison if needed
-        let v1 = val1, v2 = val2;
-        if (val1.includes(':')) {
-            // Time comparison: shorter is better
-            return lowIsBetter ? (val1 < val2 ? 'v1' : 'v2') : (val1 > val2 ? 'v1' : 'v2');
-        }
-
-        v1 = parseFloat(val1);
-        v2 = parseFloat(val2);
+        const v1 = parseFloat(val1);
+        const v2 = parseFloat(val2);
 
         if (lowIsBetter) {
             return v1 < v2 ? 'v1' : 'v2';
@@ -105,7 +105,7 @@ export default function HeadToHead() {
         return v1 > v2 ? 'v1' : 'v2';
     };
 
-    const pointGap = stats1 && stats2 ? Math.abs(parseInt(stats1.points) - parseInt(stats2.points)) : 0;
+    const pointGap = stats1 && stats2 ? Math.abs(parseFloat(stats1.points) - parseFloat(stats2.points)) : '—';
 
     return (
         <main className="head-to-head">
@@ -226,10 +226,10 @@ export default function HeadToHead() {
                             winner={getWinner(stats1?.poles, stats2?.poles)}
                         />
                         <StatRow
-                            label="BEST LAP"
-                            val1={stats1?.bestLap}
-                            val2={stats2?.bestLap}
-                            winner={getWinner(stats1?.bestLap, stats2?.bestLap, true)}
+                            label="FASTEST LAPS"
+                            val1={stats1?.fastestLaps}
+                            val2={stats2?.fastestLaps}
+                            winner={getWinner(stats1?.fastestLaps, stats2?.fastestLaps)}
                         />
                         <StatRow
                             label="POS"
@@ -309,18 +309,18 @@ function StatRow({ label, val1, val2, winner }) {
         <div className="flex flex-col border-b border-white/5 last:border-0 group">
             <div className="stat-row border-none">
                 <div className={`stat-val ${winner === 'v1' ? 'winner' : 'loser'}`}>
-                    {val1 || '0'}
+                    {val1 ?? '—'}
                 </div>
                 <div className="stat-label-cell">
                     <div className="stat-label uppercase font-mono text-[9px] tracking-widest text-gray-500 group-hover:text-[#FF1801] transition-colors">{label}</div>
                 </div>
                 <div className={`stat-val right ${winner === 'v2' ? 'winner' : 'loser'}`}>
-                    {val2 || '0'}
+                    {val2 ?? '—'}
                 </div>
             </div>
 
             {/* Visual Bars */}
-            {label !== "BEST LAP" && label !== "POS" && (
+            {label !== "POS" && (
                 <div className="flex h-1 px-12 md:px-36 mb-6 gap-1 opacity-60 group-hover:opacity-100 transition-opacity">
                     <div className="flex-1 flex justify-end">
                         <div

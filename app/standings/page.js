@@ -133,6 +133,12 @@ function StandingsContent() {
                     </button>
                 </div>
 
+                {!loading && standingsData[0]?.snapshotRound && (
+                    <p role="status" className="text-center text-xs uppercase tracking-widest text-[#FFCC00] mb-6 px-4">
+                        Live data unavailable. Showing saved standings after round {standingsData[0].snapshotRound}.
+                    </p>
+                )}
+
                 {/* CONTENT */}
                 {loading ? (
                     <div className="flex justify-center items-center py-20">
@@ -221,7 +227,7 @@ function StandingsContent() {
                                                 </div>
                                             </td>
                                             <td className="py-4 px-6 text-center hide-mobile">
-                                                <div className="text-xl text-white/30 font-bold font-condensed tabular-nums">{item.podiums}</div>
+                                                <div className="text-xl text-white/30 font-bold font-condensed tabular-nums">{item.podiums ?? '—'}</div>
                                             </td>
                                             <td className="py-4 px-6 text-center hide-mobile">
                                                 <div className="text-xl text-white/30 font-bold font-condensed tabular-nums">{item.wins}</div>

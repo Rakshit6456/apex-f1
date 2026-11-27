@@ -1,208 +1,119 @@
-import { results2026 } from '../data/results2026';
+import { schedule2026 } from '../data/schedule2026';
+import { hasRaceFinished, isRetirement } from './race';
 
-// ── Local-data helpers (used as fallbacks when Jolpi API is down) ─────────────
+const ERGAST_BASE = 'https://api.jolpi.ca/ergast/f1';
 
-const _isFinishedStatus = (status) => {
-    if (!status) return false;
-    if (status === "Finished") return true;
-    if (status.startsWith("+")) return true;
-    return false;
+const sleep = (ms) => new Promise(resolve => setTimeout(resolve, ms));
+
+// Returns the MRData payload, retrying a couple of times before giving up.
+// A browser reports a rate limited reply as a plain network error (the response
+// carries no CORS header), so thrown errors are retried as well as HTTP 429.
+// Note the API never returns more than 100 rows per request.
+const fetchErgast = async (path, revalidate = 86400) => {
+    for (let attempt = 1; ; attempt++) {
+        const lastTry = attempt === 3;
+        let res;
+        try {
+            res = await fetch(`${ERGAST_BASE}/${path}`, { next: { revalidate } });
+        } catch (error) {
+            if (lastTry) throw error;
+        }
+        if (res?.ok) return (await res.json()).MRData;
+        if (res && (res.status !== 429 || lastTry)) throw new Error(`${path} returned HTTP ${res.status}`);
+        await sleep(attempt * 1000);
+    }
 };
 
-const computeDriverStandingsFrom2026 = () => {
-    const driverMap = {};
-    Object.values(results2026).forEach(race => {
-        race.Results.forEach(r => {
-            const id = r.Driver.driverId;
-            if (!driverMap[id]) {
-                driverMap[id] = {
-                    Driver: r.Driver,
-                    Constructors: r.Constructors || (r.Constructor ? [r.Constructor] : []),
-                    points: 0, wins: 0, podiums: 0,
-                };
-            }
-            driverMap[id].points += parseInt(r.points || 0);
-            if (r.position === "1") driverMap[id].wins++;
-            if (parseInt(r.position) <= 3) driverMap[id].podiums++;
-            driverMap[id].Constructors = r.Constructors || (r.Constructor ? [r.Constructor] : driverMap[id].Constructors);
-        });
-    });
-    return Object.values(driverMap)
-        .sort((a, b) => b.points !== a.points ? b.points - a.points : b.wins - a.wins)
-        .map((s, i) => ({
-            position: (i + 1).toString(),
-            points: s.points.toString(),
-            wins: s.wins.toString(),
-            podiums: s.podiums.toString(),
-            Driver: s.Driver,
-            Constructors: s.Constructors,
-        }));
-};
+// ── Offline snapshot (used when Jolpi is down), refreshed by `npm run sync:f1` ──
+// The larger files are imported on demand so they only download when needed.
 
-const computeConstructorStandingsFrom2026 = () => {
-    const ctorMap = {};
-    Object.values(results2026).forEach(race => {
-        race.Results.forEach(r => {
-            const ctor = r.Constructor;
-            const id = ctor.constructorId;
-            if (!ctorMap[id]) {
-                ctorMap[id] = { Constructor: ctor, points: 0, wins: 0, podiums: 0 };
-            }
-            ctorMap[id].points += parseInt(r.points || 0);
-            if (r.position === "1") ctorMap[id].wins++;
-            if (parseInt(r.position) <= 3) ctorMap[id].podiums++;
-        });
-    });
-    return Object.values(ctorMap)
-        .sort((a, b) => b.points !== a.points ? b.points - a.points : b.wins - a.wins)
-        .map((s, i) => ({
-            position: (i + 1).toString(),
-            points: s.points.toString(),
-            wins: s.wins.toString(),
-            podiums: s.podiums.toString(),
-            Constructor: s.Constructor,
-        }));
+const loadLocalResults = async () => (await import('../data/results2026')).results2026;
+
+const loadLocalStandings = async (key) => {
+    const { standings2026 } = await import('../data/standings2026');
+    return standings2026[key].map(s => ({ ...s, snapshotRound: standings2026.round }));
 };
 
 // ── API functions ─────────────────────────────────────────────────────────────
 
 export const getNextRace = async () => {
     try {
-        const res = await fetch('https://api.jolpi.ca/ergast/f1/current/next.json', { next: { revalidate: 3600 } });
-        if (!res.ok) throw new Error('not ok');
-        const data = await res.json();
-        return data.MRData.RaceTable.Races[0];
+        const data = await fetchErgast('current/next.json', 3600);
+        return data.RaceTable.Races[0];
     } catch {
-        // Fallback: compute next race from local 2026 schedule
-        const schedule = getFullSchedule2026();
-        const now = new Date();
-        const next = schedule.find(r => new Date(r.date) >= now);
-        return next ? { ...next, season: '2026' } : null;
+        return schedule2026.find(r => !hasRaceFinished(r)) || null;
     }
 };
 
-export const getDriverStandings = async () => {
+const getTopStandings = async (type, listKey, localKey) => {
     try {
-        const res = await fetch('https://api.jolpi.ca/ergast/f1/current/driverStandings.json', { next: { revalidate: 86400 } });
-        if (!res.ok) throw new Error('not ok');
-        const data = await res.json();
-        const standings = data.MRData.StandingsTable.StandingsLists[0]?.DriverStandings;
-        if (standings?.length) return standings.slice(0, 3);
-        throw new Error('empty');
+        const data = await fetchErgast(`current/${type}.json`);
+        const standings = data.StandingsTable.StandingsLists[0]?.[listKey];
+        if (!standings?.length) throw new Error('empty');
+        return standings.slice(0, 3);
     } catch {
-        return computeDriverStandingsFrom2026().slice(0, 3);
+        return (await loadLocalStandings(localKey)).slice(0, 3);
     }
 };
 
-export const getConstructorStandings = async () => {
-    try {
-        const res = await fetch('https://api.jolpi.ca/ergast/f1/current/constructorStandings.json', { next: { revalidate: 86400 } });
-        if (!res.ok) throw new Error('not ok');
-        const data = await res.json();
-        const standings = data.MRData.StandingsTable.StandingsLists[0]?.ConstructorStandings;
-        if (standings?.length) return standings.slice(0, 3);
-        throw new Error('empty');
-    } catch {
-        return computeConstructorStandingsFrom2026().slice(0, 3);
-    }
-};
+export const getDriverStandings = () =>
+    getTopStandings('driverStandings', 'DriverStandings', 'drivers');
 
-export const getFullDriverStandings = async (year) => {
-    if (parseInt(year) === 2026) {
-        try {
-            const res = await fetch(`https://api.jolpi.ca/ergast/f1/${year}/driverStandings.json`, { next: { revalidate: 86400 } });
-            if (!res.ok) throw new Error('not ok');
-            const data = await res.json();
-            const standings = data.MRData.StandingsTable.StandingsLists[0]?.DriverStandings || [];
-            if (!standings.length) throw new Error('empty');
-            const podiumsMap = {};
-            Object.values(results2026).forEach(race => {
-                race.Results.slice(0, 3).forEach(r => {
-                    const id = r.Driver.driverId;
-                    podiumsMap[id] = (podiumsMap[id] || 0) + 1;
-                });
+export const getConstructorStandings = () =>
+    getTopStandings('constructorStandings', 'ConstructorStandings', 'constructors');
+
+// Asking for P1, P2 and P3 separately keeps each response under the 100 row limit.
+const getPodiumCounts = async (year, getId) => {
+    const pages = await Promise.all(
+        [1, 2, 3].map(position => fetchErgast(`${year}/results/${position}.json?limit=100`))
+    );
+    const counts = {};
+    pages.forEach(data => {
+        data.RaceTable.Races.forEach(race => {
+            race.Results.forEach(r => {
+                const id = getId(r);
+                counts[id] = (counts[id] || 0) + 1;
             });
-            return standings.map(s => ({ ...s, podiums: (podiumsMap[s.Driver.driverId] || 0).toString() }));
-        } catch {
-            return computeDriverStandingsFrom2026();
-        }
-    }
+        });
+    });
+    return counts;
+};
 
+const getFullStandings = async (year, { type, listKey, localKey, getId }) => {
     try {
-        const res = await fetch(`https://api.jolpi.ca/ergast/f1/${year}/driverStandings.json`, { next: { revalidate: 86400 } });
-        const data = await res.json();
-        const standings = data.MRData.StandingsTable.StandingsLists[0]?.DriverStandings || [];
-        let podiumsMap = {};
-        try {
-            const resultsRes = await fetch(`https://api.jolpi.ca/ergast/f1/${year}/results.json?limit=1000`, { next: { revalidate: 86400 } });
-            const resultsData = await resultsRes.json();
-            (resultsData.MRData.RaceTable.Races || []).forEach(race => {
-                race.Results.slice(0, 3).forEach(r => {
-                    const id = r.Driver.driverId;
-                    podiumsMap[id] = (podiumsMap[id] || 0) + 1;
-                });
-            });
-        } catch (e) {
-            console.error("Error fetching results for podium calculation:", e);
-        }
-        return standings.map(s => ({ ...s, podiums: (podiumsMap[s.Driver.driverId] || 0).toString() }));
+        const data = await fetchErgast(`${year}/${type}.json?limit=100`);
+        const standings = data.StandingsTable.StandingsLists[0]?.[listKey];
+        if (!standings?.length) throw new Error('empty');
+
+        // If only the podium lookup fails, show it as unknown rather than zero.
+        const podiums = await getPodiumCounts(year, getId).catch(error => {
+            console.error(`Error counting podiums for ${year}:`, error);
+            return null;
+        });
+        return standings.map(s => ({
+            ...s,
+            podiums: podiums ? String(podiums[getId(s)] || 0) : null,
+        }));
     } catch (error) {
-        console.error(`Error fetching full driver standings for ${year}:`, error);
+        if (parseInt(year) === 2026) return loadLocalStandings(localKey);
+        console.error(`Error fetching ${type} for ${year}:`, error);
         return [];
     }
 };
 
-export const getFullConstructorStandings = async (year) => {
-    if (parseInt(year) === 2026) {
-        try {
-            const res = await fetch(`https://api.jolpi.ca/ergast/f1/${year}/constructorStandings.json`, { next: { revalidate: 86400 } });
-            if (!res.ok) throw new Error('not ok');
-            const data = await res.json();
-            const standings = data.MRData.StandingsTable.StandingsLists[0]?.ConstructorStandings || [];
-            if (!standings.length) throw new Error('empty');
-            const podiumsMap = {};
-            Object.values(results2026).forEach(race => {
-                race.Results.slice(0, 3).forEach(r => {
-                    const id = r.Constructor.constructorId;
-                    podiumsMap[id] = (podiumsMap[id] || 0) + 1;
-                });
-            });
-            return standings.map(s => ({ ...s, podiums: (podiumsMap[s.Constructor.constructorId] || 0).toString() }));
-        } catch {
-            return computeConstructorStandingsFrom2026();
-        }
-    }
+export const getFullDriverStandings = (year) => getFullStandings(year, {
+    type: 'driverStandings',
+    listKey: 'DriverStandings',
+    localKey: 'drivers',
+    getId: (item) => item.Driver.driverId,
+});
 
-    try {
-        const res = await fetch(`https://api.jolpi.ca/ergast/f1/${year}/constructorStandings.json`, { next: { revalidate: 86400 } });
-        const data = await res.json();
-        const standings = data.MRData.StandingsTable.StandingsLists[0]?.ConstructorStandings || [];
-        let podiumsMap = {};
-        try {
-            const resultsRes = await fetch(`https://api.jolpi.ca/ergast/f1/${year}/results.json?limit=1000`, { next: { revalidate: 86400 } });
-            const resultsData = await resultsRes.json();
-            (resultsData.MRData.RaceTable.Races || []).forEach(race => {
-                race.Results.slice(0, 3).forEach(r => {
-                    const id = r.Constructor.constructorId;
-                    podiumsMap[id] = (podiumsMap[id] || 0) + 1;
-                });
-            });
-        } catch (e) {
-            console.error("Error fetching results for podium calculation:", e);
-        }
-        return standings.map(s => ({ ...s, podiums: (podiumsMap[s.Constructor.constructorId] || 0).toString() }));
-    } catch (error) {
-        console.error(`Error fetching full constructor standings for ${year}:`, error);
-        return [];
-    }
-};
-
-const isFinishedStatus = (status) => {
-    if (!status) return false;
-    if (status === "Finished") return true;
-    if (status.startsWith("+")) return true; // +1 Lap, +2 Laps, etc.
-    return false;
-};
+export const getFullConstructorStandings = (year) => getFullStandings(year, {
+    type: 'constructorStandings',
+    listKey: 'ConstructorStandings',
+    localKey: 'constructors',
+    getId: (item) => item.Constructor.constructorId,
+});
 
 const getSafetyCarCount = (raceControlMessages = []) => {
     return raceControlMessages.filter(m => {
@@ -212,164 +123,98 @@ const getSafetyCarCount = (raceControlMessages = []) => {
     }).length;
 };
 
-const getRecentRacesFrom2026Data = () => {
-    const schedule = getFullSchedule2026();
-    const now = new Date();
-    const completed = schedule.filter(r => new Date(r.date) < now);
-    if (completed.length === 0) return [];
-    return completed.slice(-3).reverse().map(race => {
-        const raceResult = results2026[race.round];
-        if (!raceResult) return null;
-        const top3 = raceResult.Results.slice(0, 3).map(r => ({
+const summarizeRace = (race, results, safetyCars = null) => {
+    const driverName = (r) => `${r.Driver?.givenName || ''} ${r.Driver?.familyName || ''}`.trim();
+    const fastest = results.find(r => r.FastestLap?.rank === "1");
+
+    return {
+        round: race.round,
+        raceName: race.raceName,
+        circuitName: race.Circuit?.circuitName,
+        locality: race.Circuit?.Location?.locality,
+        country: race.Circuit?.Location?.country,
+        date: race.date,
+        top3: results.slice(0, 3).map(r => ({
             position: r.position,
-            name: `${r.Driver?.givenName || ''} ${r.Driver?.familyName || ''}`.trim(),
-            team: r.Constructors?.[0]?.name || r.Constructor?.name || '',
+            name: driverName(r),
+            team: r.Constructor?.name || r.Constructors?.[0]?.name || '',
             time: r.Time?.time || r.status || '',
-        }));
-        const fastestLapResult = raceResult.Results.find(r => r.FastestLap?.rank === "1");
-        return {
-            round: race.round,
-            raceName: race.raceName,
-            circuitName: race.Circuit?.circuitName,
-            locality: race.Circuit?.Location?.locality,
-            country: race.Circuit?.Location?.country,
-            date: race.date,
-            top3,
-            fastestLap: fastestLapResult ? {
-                driver: `${fastestLapResult.Driver?.givenName || ''} ${fastestLapResult.Driver?.familyName || ''}`.trim(),
-                time: fastestLapResult.FastestLap?.Time?.time || '',
-            } : null,
-            totalLaps: raceResult.Results[0]?.laps || '',
-            safetyCars: null,
-            retirements: raceResult.Results.filter(r => !_isFinishedStatus(r.status)).length,
-        };
-    }).filter(Boolean);
+        })),
+        fastestLap: fastest ? { driver: driverName(fastest), time: fastest.FastestLap?.Time?.time || '' } : null,
+        totalLaps: results[0]?.laps || '',
+        safetyCars,
+        retirements: results.filter(r => isRetirement(r.status)).length,
+    };
+};
+
+// OpenF1 is an optional extra: it blocks free access while a session is live,
+// so a failure here must never take the race results down with it.
+const fetchOpenF1 = async (path) => {
+    try {
+        const res = await fetch(`https://api.openf1.org/v1/${path}`, { next: { revalidate: 86400 } });
+        return res.ok ? await res.json() : null;
+    } catch {
+        return null;
+    }
+};
+
+const getLocalRecentRaces = async () => {
+    const results = await loadLocalResults();
+    return schedule2026
+        .filter(race => results[race.round])
+        .slice(-3)
+        .reverse()
+        .map(race => summarizeRace(race, results[race.round].Results));
 };
 
 export const getRecentRacesCurrent = async () => {
     try {
-        const scheduleRes = await fetch('https://api.jolpi.ca/ergast/f1/current.json', { next: { revalidate: 86400 } });
-        if (!scheduleRes.ok) throw new Error('not ok');
-        const scheduleData = await scheduleRes.json();
-        const races = scheduleData?.MRData?.RaceTable?.Races || [];
-        if (races.length === 0) throw new Error('empty');
+        const schedule = await fetchErgast('current.json?limit=100');
+        const completed = schedule.RaceTable.Races.filter(race => hasRaceFinished(race));
+        if (completed.length === 0) return [];
 
-        const now = new Date();
-        const completedRaces = races.filter(race => new Date(race.date) < now);
-        if (completedRaces.length === 0) return [];
+        const latest = completed.reverse();
+        const sessions = await fetchOpenF1(`sessions?year=${latest[0].season}&session_name=Race`) || [];
 
-        const lastThree = completedRaces.slice(-3).reverse();
+        // One race at a time keeps within the API's rate limit. A race whose results
+        // are not published yet is skipped in favour of the one before it.
+        const summaries = [];
+        for (const race of latest.slice(0, 4)) {
+            const data = await fetchErgast(`current/${race.round}/results.json`);
+            const results = data.RaceTable.Races[0]?.Results || [];
+            if (results.length === 0) continue;
 
-        const currentYear = new Date().getFullYear();
-        const sessionsRes = await fetch(`https://api.openf1.org/v1/sessions?year=${currentYear}&session_name=Race`, { next: { revalidate: 86400 } });
-        const sessions = sessionsRes.ok ? await sessionsRes.json() : [];
+            const session = sessions.find(s => s.date_start?.startsWith(race.date));
+            const messages = session ? await fetchOpenF1(`race_control?session_key=${session.session_key}`) : null;
+            summaries.push(summarizeRace(race, results, messages ? getSafetyCarCount(messages) : null));
+            if (summaries.length === 3) break;
+        }
 
-        const raceDetails = await Promise.all(lastThree.map(async (race) => {
-            const resultsRes = await fetch(`https://api.jolpi.ca/ergast/f1/current/${race.round}/results.json`, { next: { revalidate: 86400 } });
-            if (!resultsRes.ok) return null;
-            const resultsData = await resultsRes.json();
-            const raceResults = resultsData?.MRData?.RaceTable?.Races?.[0]?.Results || [];
-
-            const top3 = raceResults.slice(0, 3).map(r => ({
-                position: r.position,
-                name: `${r.Driver?.givenName || ''} ${r.Driver?.familyName || ''}`.trim(),
-                team: r.Constructors?.[0]?.name || '',
-                time: r.Time?.time || r.status || ''
-            }));
-
-            const fastestLapResult = raceResults.find(r => r.FastestLap?.rank === "1");
-            const fastestLap = fastestLapResult ? {
-                driver: `${fastestLapResult.Driver?.givenName || ''} ${fastestLapResult.Driver?.familyName || ''}`.trim(),
-                time: fastestLapResult.FastestLap?.Time?.time || ''
-            } : null;
-
-            const totalLaps = raceResults?.[0]?.laps || '';
-            const retirements = raceResults.filter(r => !isFinishedStatus(r.status)).length;
-
-            const sessionMatch = sessions.find(s => s.date_start && s.date_start.startsWith(race.date));
-            let safetyCars = null;
-            if (sessionMatch?.session_key) {
-                const rcRes = await fetch(`https://api.openf1.org/v1/race_control?session_key=${sessionMatch.session_key}`, { next: { revalidate: 86400 } });
-                if (rcRes.ok) {
-                    const rcData = await rcRes.json();
-                    safetyCars = getSafetyCarCount(rcData);
-                }
-            }
-
-            return {
-                round: race.round,
-                raceName: race.raceName,
-                circuitName: race.Circuit?.circuitName,
-                locality: race.Circuit?.Location?.locality,
-                country: race.Circuit?.Location?.country,
-                date: race.date,
-                top3,
-                fastestLap,
-                totalLaps,
-                safetyCars,
-                retirements
-            };
-        }));
-
-        return raceDetails.filter(Boolean);
+        if (summaries.length === 0) throw new Error('empty');
+        return summaries;
     } catch {
-        return getRecentRacesFrom2026Data();
+        return getLocalRecentRaces();
     }
 };
 
 export const getFullScheduleCurrent = async () => {
     try {
-        const res = await fetch('https://api.jolpi.ca/ergast/f1/current.json', { next: { revalidate: 86400 } });
-        if (!res.ok) return [];
-        const data = await res.json();
-        return data.MRData.RaceTable.Races || [];
+        const data = await fetchErgast('current.json?limit=100');
+        return data.RaceTable.Races || [];
     } catch (error) {
         console.error("Error fetching full schedule:", error);
         return [];
     }
 };
 
-export const getFullSchedule2026 = () => {
-    return [
-        { round: "1", raceName: "Australian Grand Prix", date: "2026-03-08", dateRange: "6-8 MAR", Circuit: { circuitName: "Albert Park Circuit", Location: { locality: "Melbourne", country: "Australia" } } },
-        { round: "2", raceName: "Chinese Grand Prix", date: "2026-03-15", dateRange: "13-15 MAR", Circuit: { circuitName: "Shanghai International Circuit", Location: { locality: "Shanghai", country: "China" } } },
-        { round: "3", raceName: "Japanese Grand Prix", date: "2026-03-29", dateRange: "27-29 MAR", Circuit: { circuitName: "Suzuka Circuit", Location: { locality: "Suzuka", country: "Japan" } } },
-        { round: "4", raceName: "Bahrain Grand Prix", date: "2026-04-12", dateRange: "10-12 APR", Circuit: { circuitName: "Bahrain International Circuit", Location: { locality: "Sakhir", country: "Bahrain" } } },
-        { round: "5", raceName: "Saudi Arabian Grand Prix", date: "2026-04-19", dateRange: "17-19 APR", Circuit: { circuitName: "Jeddah Corniche Circuit", Location: { locality: "Jeddah", country: "Saudi Arabia" } } },
-        { round: "6", raceName: "Miami Grand Prix", date: "2026-05-03", dateRange: "1-3 MAY", Circuit: { circuitName: "Miami International Autodrome", Location: { locality: "Miami", country: "USA" } } },
-        { round: "7", raceName: "Canadian Grand Prix", date: "2026-05-24", dateRange: "22-24 MAY", Circuit: { circuitName: "Circuit Gilles Villeneuve", Location: { locality: "Montreal", country: "Canada" } } },
-        { round: "8", raceName: "Monaco Grand Prix", date: "2026-06-07", dateRange: "5-7 JUN", Circuit: { circuitName: "Circuit de Monaco", Location: { locality: "Monte Carlo", country: "Monaco" } } },
-        { round: "9", raceName: "Spanish Grand Prix", date: "2026-06-14", dateRange: "12-14 JUN", Circuit: { circuitName: "Circuit de Barcelona-Catalunya", Location: { locality: "Barcelona", country: "Spain" } } },
-        { round: "10", raceName: "Austrian Grand Prix", date: "2026-06-28", dateRange: "26-28 JUN", Circuit: { circuitName: "Red Bull Ring", Location: { locality: "Spielberg", country: "Austria" } } },
-        { round: "11", raceName: "British Grand Prix", date: "2026-07-05", dateRange: "3-5 JUL", Circuit: { circuitName: "Silverstone Circuit", Location: { locality: "Silverstone", country: "UK" } } },
-        { round: "12", raceName: "Belgian Grand Prix", date: "2026-07-19", dateRange: "17-19 JUL", Circuit: { circuitName: "Circuit de Spa-Francorchamps", Location: { locality: "Spa", country: "Belgium" } } },
-        { round: "13", raceName: "Hungarian Grand Prix", date: "2026-07-26", dateRange: "24-26 JUL", Circuit: { circuitName: "Hungaroring", Location: { locality: "Budapest", country: "Hungary" } } },
-        { round: "14", raceName: "Dutch Grand Prix", date: "2026-08-23", dateRange: "21-23 AUG", Circuit: { circuitName: "Circuit Zandvoort", Location: { locality: "Zandvoort", country: "Netherlands" } } },
-        { round: "15", raceName: "Italian Grand Prix", date: "2026-09-06", dateRange: "4-6 SEP", Circuit: { circuitName: "Autodromo Nazionale Monza", Location: { locality: "Monza", country: "Italy" } } },
-        { round: "16", raceName: "Madrid Grand Prix", date: "2026-09-13", dateRange: "11-13 SEP", Circuit: { circuitName: "IFEMA Madrid Circuit", Location: { locality: "Madrid", country: "Spain" } } },
-        { round: "17", raceName: "Azerbaijan Grand Prix", date: "2026-09-26", dateRange: "24-26 SEP", Circuit: { circuitName: "Baku City Circuit", Location: { locality: "Baku", country: "Azerbaijan" } } },
-        { round: "18", raceName: "Singapore Grand Prix", date: "2026-10-11", dateRange: "9-11 OCT", Circuit: { circuitName: "Marina Bay Street Circuit", Location: { locality: "Singapore", country: "Singapore" } } },
-        { round: "19", raceName: "United States Grand Prix", date: "2026-10-25", dateRange: "23-25 OCT", Circuit: { circuitName: "Circuit of the Americas", Location: { locality: "Austin", country: "USA" } } },
-        { round: "20", raceName: "Mexican Grand Prix", date: "2026-11-01", dateRange: "30 OCT - 1 NOV", Circuit: { circuitName: "Autódromo Hermanos Rodríguez", Location: { locality: "Mexico City", country: "Mexico" } } },
-        { round: "21", raceName: "Brazilian Grand Prix", date: "2026-11-08", dateRange: "6-8 NOV", Circuit: { circuitName: "Autódromo José Carlos Pace", Location: { locality: "São Paulo", country: "Brazil" } } },
-        { round: "22", raceName: "Las Vegas Grand Prix", date: "2026-11-21", dateRange: "19-21 NOV", Circuit: { circuitName: "Las Vegas Strip Circuit", Location: { locality: "Las Vegas", country: "USA" } } },
-        { round: "23", raceName: "Qatar Grand Prix", date: "2026-11-29", dateRange: "27-29 NOV", Circuit: { circuitName: "Lusail International Circuit", Location: { locality: "Lusail", country: "Qatar" } } },
-        { round: "24", raceName: "Abu Dhabi Grand Prix", date: "2026-12-06", dateRange: "4-6 DEC", Circuit: { circuitName: "Yas Marina Circuit", Location: { locality: "Abu Dhabi", country: "UAE" } } },
-    ];
-};
-
-
 export const getSeasonSchedule = async (year) => {
     try {
-        const res = await fetch(`https://api.jolpi.ca/ergast/f1/${year}.json`, { next: { revalidate: 86400 } });
-        if (!res.ok) throw new Error('not ok');
-        const data = await res.json();
-        const races = data.MRData.RaceTable.Races || [];
+        const data = await fetchErgast(`${year}.json?limit=100`);
+        const races = data.RaceTable.Races || [];
         if (races.length) return races;
         throw new Error('empty');
     } catch {
-        if (parseInt(year) === 2026) return getFullSchedule2026();
-        return [];
+        return parseInt(year) === 2026 ? schedule2026 : [];
     }
 };
 
@@ -394,18 +239,19 @@ export const getRaceResults = async (year, round) => {
     }
 
     // Fallback to local data for 2026 if API fails or has no data
-    if (parseInt(year) === 2026 && results2026[String(round)]) {
-        return results2026[String(round)];
+    if (parseInt(year) === 2026) {
+        const results = await loadLocalResults();
+        return results[String(round)] || null;
     }
 
     return null;
 };
+
 export const getDriversForSeason = async (year) => {
     try {
-        const res = await fetch(`https://api.jolpi.ca/ergast/f1/${year}/drivers.json`, { next: { revalidate: 86400 } });
-        if (!res.ok) return [];
-        const data = await res.json();
-        return data.MRData.DriverTable.Drivers;
+        // Without a limit the API returns only the first 30 drivers.
+        const data = await fetchErgast(`${year}/drivers.json?limit=100`);
+        return data.DriverTable.Drivers;
     } catch (error) {
         console.error(`Error fetching drivers for ${year}:`, error);
         return [];
@@ -414,21 +260,18 @@ export const getDriversForSeason = async (year) => {
 
 export const getDriverComparisonStats = async (year, driverId) => {
     try {
-        const standingsRes = await fetch(`https://api.jolpi.ca/ergast/f1/${year}/drivers/${driverId}/driverStandings.json`, { next: { revalidate: 86400 } });
-        const standingsData = await standingsRes.json();
-        const standing = standingsData.MRData.StandingsTable.StandingsLists[0]?.DriverStandings[0];
+        const base = `${year}/drivers/${driverId}`;
+        const standingsData = await fetchErgast(`${base}/driverStandings.json`);
+        const standing = standingsData.StandingsTable.StandingsLists[0]?.DriverStandings[0];
 
-        const resultsRes = await fetch(`https://api.jolpi.ca/ergast/f1/${year}/drivers/${driverId}/results.json?limit=100`, { next: { revalidate: 86400 } });
-        const resultsData = await resultsRes.json();
-        const races = resultsData.MRData.RaceTable.Races || [];
+        const resultsData = await fetchErgast(`${base}/results.json?limit=100`);
+        const races = resultsData.RaceTable.Races || [];
         const podiums = races.filter(r => parseInt(r.Results[0].position) <= 3).length;
+        const fastestLaps = races.filter(r => r.Results[0].FastestLap?.rank === "1").length;
 
-        const qualifyRes = await fetch(`https://api.jolpi.ca/ergast/f1/${year}/drivers/${driverId}/qualifying.json`, { next: { revalidate: 86400 } });
-        const qualifyData = await qualifyRes.json();
-        const qualifying = qualifyData.MRData.RaceTable.Races || [];
+        const qualifyData = await fetchErgast(`${base}/qualifying.json?limit=100`);
+        const qualifying = qualifyData.RaceTable.Races || [];
         const poles = qualifying.filter(q => parseInt(q.QualifyingResults[0].position) === 1).length;
-
-        const bestLap = races.find(r => r.Results[0].FastestLap)?.Results[0].FastestLap.Time.time || "N/A";
 
         return {
             points: standing?.points || "0",
@@ -436,7 +279,7 @@ export const getDriverComparisonStats = async (year, driverId) => {
             position: standing?.position || "N/A",
             podiums: podiums.toString(),
             poles: poles.toString(),
-            bestLap,
+            fastestLaps: fastestLaps.toString(),
             team: standing?.Constructors[0]?.name || "N/A",
             number: standing?.Driver.permanentNumber || "N/A",
             code: standing?.Driver.code || (standing?.Driver.familyName || '???').substring(0, 3).toUpperCase(),
