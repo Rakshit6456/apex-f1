@@ -1,4 +1,7 @@
+import Link from 'next/link';
+import { Play } from 'lucide-react';
 import { ErrorPanel, EmptyPanel, SnapshotNotice } from '../components/DataStates';
+import { replayIndex } from '../data/replayIndex';
 import { getRaceResults } from '../lib/data';
 import { getCountryFlag } from '../utils/flags';
 import { getTeamColor } from '../utils/teamColors';
@@ -20,6 +23,7 @@ export default async function RaceReport({ season, race }) {
     const [winner, p2, p3] = raceData.Results;
     const fastestLapResult = raceData.Results.find(r => r.FastestLap?.rank === "1");
     const retirements = raceData.Results.filter(r => isRetirement(r.status));
+    const hasReplay = replayIndex.some(r => r.season === String(season) && r.round === race.round);
 
     return (
         <>
@@ -101,6 +105,14 @@ export default async function RaceReport({ season, race }) {
                     <section className="results-section">
                         <div className="section-header">
                             <h2 className="section-title">RACE <span>CLASSIFICATION</span></h2>
+                            {hasReplay && (
+                                <Link
+                                    href={`/replay?round=${race.round}`}
+                                    className="inline-flex items-center gap-2 bg-[#B90E0A] hover:bg-[#FF1801] px-5 py-2.5 rounded-sm text-xs font-bold uppercase tracking-[0.2em] font-condensed"
+                                >
+                                    <Play size={14} />Watch replay
+                                </Link>
+                            )}
 
                         </div>
 

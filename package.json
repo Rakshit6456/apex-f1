@@ -7,7 +7,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "sync:f1": "node scripts/syncResults.js"
+    "sync:f1": "node scripts/syncResults.js",
+    "sync:replay": "node scripts/syncReplays.js"
   },
   "dependencies": {
     "@vercel/analytics": "^2.0.1",

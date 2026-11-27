@@ -26,6 +26,7 @@ export default function Navbar() {
     { name: 'Results', href: '/results' },
     { name: 'Standings', href: '/standings' },
     { name: 'Title Race', href: '/championship' },
+    { name: 'Replay', href: '/replay' },
     { name: 'Head-to-Head', href: '/head-to-head' },
     { name: 'News', href: '/news' },
   ];
