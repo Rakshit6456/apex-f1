@@ -16,7 +16,9 @@ export default async function HeadToHeadPage({ searchParams }) {
     const season = parseSeason(params.season);
     const { data: drivers, source } = await getDrivers(season);
     // Only ids found in the season's driver list are ever sent upstream.
-    const selected = [params.d1, params.d2].map(id => drivers.find(d => d.driverId === id) || null);
+    // A link naming the same driver twice keeps only the first.
+    const selected = [params.d1, params.d2 === params.d1 ? null : params.d2]
+        .map(id => drivers.find(d => d.driverId === id) || null);
     const key = `${season}-${selected.map(d => d?.driverId).join('-')}`;
 
     return (
@@ -27,7 +29,7 @@ export default async function HeadToHeadPage({ searchParams }) {
                     subtitle="Head"
                     eyebrow="Driver Comparison Tool"
                     watermark="VS"
-                    description="Compare any two drivers across a season: points, wins, podiums, pole positions and fastest laps."
+                    description="Compare two drivers across a season: who qualified and finished ahead, points round by round, wins, podiums and poles."
                 >
                     <SeasonSelect path="/head-to-head" season={season} />
                 </PageHeader>

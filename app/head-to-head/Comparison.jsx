@@ -1,5 +1,7 @@
+import { Suspense } from 'react';
 import DriverPicker from './DriverPicker';
-import { ErrorPanel } from '../components/DataStates';
+import { Records, PointsByRound } from './SeasonRecords';
+import { ErrorPanel, Spinner } from '../components/DataStates';
 import { getDriverStats } from '../lib/data';
 
 const getWinner = (val1, val2, lowIsBetter = false) => {
@@ -24,6 +26,7 @@ export default async function Comparison({ season, drivers, selected }) {
     const [stats1, stats2] = results.map(result => result?.data);
     const failed = results.some(result => result?.source === 'unavailable');
     const both = selected[0] && selected[1];
+    const qualifying = stats1 && stats2 ? [stats1.qualifying, stats2.qualifying] : null;
     const pointsWinner = getWinner(stats1?.points, stats2?.points);
     const pointGap = stats1 && stats2 ? Math.abs(Number(stats1.points) - Number(stats2.points)) : '—';
 
@@ -47,6 +50,10 @@ export default async function Comparison({ season, drivers, selected }) {
                         <DriverSide driver={selected[1]} stats={stats2} winning={pointsWinner === 'v2'} right />
                     </div>
 
+                    <Suspense fallback={<Spinner label="Loading season records" />}>
+                        <Records season={season} drivers={selected} qualifying={qualifying} />
+                    </Suspense>
+
                     <div className="stats-comparison fade-up">
                         {STATS.map(stat => (
                             <StatRow
@@ -59,6 +66,15 @@ export default async function Comparison({ season, drivers, selected }) {
                             />
                         ))}
                     </div>
+
+                    <Suspense fallback={<Spinner label="Loading points chart" />}>
+                        <PointsByRound
+                            season={season}
+                            drivers={selected}
+                            qualifying={qualifying}
+                            officialPoints={[stats1?.points, stats2?.points]}
+                        />
+                    </Suspense>
                 </section>
             ) : (
                 <p className="text-center text-sm text-gray-500 px-6 py-16">Choose two drivers to compare their season.</p>

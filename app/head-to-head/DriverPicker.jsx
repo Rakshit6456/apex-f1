@@ -1,6 +1,7 @@
 "use client";
 import { useState, useEffect, useTransition } from 'react';
 import { useRouter } from 'next/navigation';
+import { Info } from 'lucide-react';
 
 // The chosen drivers live in the URL, so a comparison can be shared as a link.
 export default function DriverPicker({ season, drivers, selected, details = [] }) {
@@ -8,6 +9,14 @@ export default function DriverPicker({ season, drivers, selected, details = [] }
     const [pending, startTransition] = useTransition();
     const [slot, setSlot] = useState(null); // 0 or 1 while the dialog is open
     const [query, setQuery] = useState('');
+    const [notice, setNotice] = useState(null); // { text, id } for the popup
+
+    // The popup clears itself; a repeat click gets a new id, which restarts the wait.
+    useEffect(() => {
+        if (!notice) return;
+        const timer = setTimeout(() => setNotice(null), 2500);
+        return () => clearTimeout(timer);
+    }, [notice]);
 
     useEffect(() => {
         if (slot === null) return;
@@ -23,9 +32,15 @@ export default function DriverPicker({ season, drivers, selected, details = [] }
     const openDialog = (index) => {
         setSlot(index);
         setQuery('');
+        setNotice(null);
     };
 
     const choose = (driver) => {
+        if (driver.driverId === selected[1 - slot]?.driverId) {
+            const text = `${driver.givenName} ${driver.familyName} is already driver ${2 - slot}`;
+            setNotice(previous => ({ text, id: (previous?.id || 0) + 1 }));
+            return;
+        }
         const ids = selected.map(d => d?.driverId);
         ids[slot] = driver.driverId;
         const params = new URLSearchParams({ season });
@@ -35,6 +50,8 @@ export default function DriverPicker({ season, drivers, selected, details = [] }
         startTransition(() => router.push(`/head-to-head?${params}`, { scroll: false }));
     };
 
+    // The driver in the other slot cannot be picked again.
+    const taken = slot === null ? null : selected[1 - slot]?.driverId;
     const needle = query.trim().toLowerCase();
     const matches = drivers.filter(d =>
         `${d.givenName} ${d.familyName} ${d.nationality}`.toLowerCase().includes(needle)
@@ -99,17 +116,29 @@ export default function DriverPicker({ season, drivers, selected, details = [] }
                         <div className="modal-body">
                             <div className="drivers-grid">
                                 {matches.map(d => (
-                                    <button type="button" key={d.driverId} className="driver-option" onClick={() => choose(d)}>
+                                    <button type="button" key={d.driverId} className="driver-option" aria-disabled={d.driverId === taken} onClick={() => choose(d)}>
                                         <span className="driver-option-num bg-[#FF1801]/10 text-[#FF1801]">{d.permanentNumber || '??'}</span>
                                         <span className="driver-option-info">
                                             <span className="driver-option-name">{d.givenName} {d.familyName.toUpperCase()}</span>
-                                            <span className="driver-option-team">{d.nationality || 'N/A'}</span>
+                                            <span className="driver-option-team">
+                                                {d.driverId === taken ? `Already driver ${2 - slot}` : d.nationality || 'N/A'}
+                                            </span>
                                         </span>
                                     </button>
                                 ))}
                             </div>
                             {matches.length === 0 && <p className="text-sm text-gray-500 py-6 text-center">No drivers match that search.</p>}
                         </div>
+                    </div>
+
+                    {/* Always present while the dialog is open, so screen readers announce changes */}
+                    <div role="status" className="toast-area">
+                        {notice && (
+                            <div key={notice.id} className="toast">
+                                <Info size={16} className="shrink-0 text-[#FF1801]" />
+                                {notice.text}
+                            </div>
+                        )}
                     </div>
                 </div>
             )}

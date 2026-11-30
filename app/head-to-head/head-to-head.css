@@ -523,3 +523,44 @@
 .selector-driver-info {
     min-width: 0;
 }
+
+/* The other slot's driver looks unavailable but still answers a click with a popup */
+.driver-option[aria-disabled="true"] {
+    cursor: not-allowed;
+    opacity: 0.55;
+}
+
+.driver-option[aria-disabled="true"]:hover {
+    border-color: var(--mid);
+    background: var(--dark3);
+}
+
+/* Keeps the reason readable on a faded option */
+.driver-option[aria-disabled="true"] .driver-option-team {
+    color: var(--light-grey);
+}
+
+.toast-area {
+    position: fixed;
+    inset: auto 16px 24px;
+    display: flex;
+    justify-content: center;
+    pointer-events: none;
+}
+
+.toast {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    background: var(--dark3);
+    border: 1px solid var(--mid);
+    border-left: 3px solid var(--red);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.6);
+    padding: 12px 20px;
+    font-family: var(--cond);
+    font-size: 16px;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+    animation: slideUp 0.25s ease;
+}

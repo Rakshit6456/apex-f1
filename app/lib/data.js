@@ -176,6 +176,8 @@ export const getDriverStats = cache((year, driverId) => load(
             podiums: count(races, r => parseInt(r.Results[0].position, 10) <= 3),
             poles: count(qualifyingData.RaceTable.Races, q => q.QualifyingResults[0].position === '1'),
             fastestLaps: count(races, r => r.Results[0].FastestLap?.rank === '1'),
+            qualifying: Object.fromEntries(qualifyingData.RaceTable.Races.map(
+                q => [Number(q.round), Number(q.QualifyingResults[0].position)])),
             team: standing?.Constructors[0]?.name || races.at(-1)?.Results[0].Constructor.name || 'N/A',
             number: standing?.Driver.permanentNumber || races.at(-1)?.Results[0].number || 'N/A',
         };

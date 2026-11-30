@@ -1,6 +1,7 @@
 "use client";
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Pause, Play, Table2 } from 'lucide-react';
+import { niceStep } from '../utils/chart';
 
 // A colour-blind-checked categorical order for dark backgrounds. Teammates share a
 // team colour, so lines use these instead. A series keeps its colour while shown.
@@ -11,13 +12,6 @@ const LABEL_GAP = 14;
 
 const initialSlots = (entries) =>
     Object.fromEntries(entries.slice(0, DEFAULT_SERIES).map((entry, slot) => [entry.id, slot]));
-
-// Round tick values: 1, 2, 2.5 or 5 times a power of ten.
-const niceStep = (max) => {
-    const rough = max / 4 || 1;
-    const power = 10 ** Math.floor(Math.log10(rough));
-    return [1, 2, 2.5, 5, 10].map(m => m * power).find(step => step >= rough);
-};
 
 // Push end labels apart so that close finishes stay readable.
 const spreadLabels = (labels, bottom) => {
