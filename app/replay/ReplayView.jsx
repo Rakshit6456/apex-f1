@@ -120,7 +120,8 @@ export default function ReplayView({ replay }) {
                     onKeyDown={onSliderKey}
                     aria-label="Race lap"
                     aria-valuetext={label}
-                    className="mt-2 md:mt-3 w-full accent-[#FF1801] cursor-pointer"
+                    style={{ '--fill': `${end ? (clock / end) * 100 : 0}%` }}
+                    className="mt-2 md:mt-3 w-full"
                 />
             </div>
 
@@ -170,7 +171,7 @@ export default function ReplayView({ replay }) {
                         </div>
                         {view === 'track' && (
                             <label className="flex items-center gap-2 text-[11px] text-gray-400 cursor-pointer">
-                                <input type="checkbox" checked={showNames} onChange={e => setShowNames(e.target.checked)} className="accent-[#FF1801]" />
+                                <input type="checkbox" checked={showNames} onChange={e => setShowNames(e.target.checked)} />
                                 Driver names
                             </label>
                         )}

@@ -20,6 +20,102 @@ body {
   -moz-osx-font-smoothing: grayscale;
 }
 
+/* Native form controls, restyled to match the site. Dropdowns use components/Select. */
+:root {
+  color-scheme: dark;
+}
+
+@layer base {
+  input[type="range"] {
+    --thumb: 14px;
+    appearance: none;
+    height: var(--thumb);
+    background: transparent;
+    cursor: pointer;
+  }
+
+  /* --fill is the played share of the track, set by the component. */
+  input[type="range"]::-webkit-slider-runnable-track {
+    height: 4px;
+    border-radius: 2px;
+    background: linear-gradient(to right, #FF1801 var(--fill, 0%), rgb(255 255 255 / 0.12) var(--fill, 0%));
+  }
+
+  input[type="range"]::-moz-range-track {
+    height: 4px;
+    border-radius: 2px;
+    background: rgb(255 255 255 / 0.12);
+  }
+
+  input[type="range"]::-moz-range-progress {
+    height: 4px;
+    border-radius: 2px;
+    background: #FF1801;
+  }
+
+  input[type="range"]::-webkit-slider-thumb {
+    appearance: none;
+    width: var(--thumb);
+    height: var(--thumb);
+    margin-top: calc((4px - var(--thumb)) / 2);
+    border: 3px solid #FF1801;
+    border-radius: 50%;
+    background: #fff;
+  }
+
+  input[type="range"]::-moz-range-thumb {
+    box-sizing: border-box;
+    width: var(--thumb);
+    height: var(--thumb);
+    border: 3px solid #FF1801;
+    border-radius: 50%;
+    background: #fff;
+  }
+
+  input[type="checkbox"] {
+    appearance: none;
+    display: grid;
+    place-content: center;
+    width: 16px;
+    height: 16px;
+    border: 1px solid rgb(255 255 255 / 0.25);
+    border-radius: 2px;
+    background: #1A1A1A;
+    cursor: pointer;
+  }
+
+  input[type="checkbox"]:checked {
+    border-color: #FF1801;
+    background: #FF1801;
+  }
+
+  input[type="checkbox"]:checked::after {
+    content: "";
+    width: 5px;
+    height: 9px;
+    margin-top: -2px;
+    border: solid #fff;
+    border-width: 0 2px 2px 0;
+    transform: rotate(45deg);
+  }
+
+  /* The clear button inside search boxes */
+  input[type="search"]::-webkit-search-cancel-button {
+    appearance: none;
+    width: 14px;
+    height: 14px;
+    background: #FF1801;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 14 14'%3E%3Cpath d='M2 2l10 10M12 2L2 12' stroke='black' stroke-width='2.5'/%3E%3C/svg%3E") center / contain no-repeat;
+    cursor: pointer;
+  }
+
+  input[type="range"]:focus-visible,
+  input[type="checkbox"]:focus-visible {
+    outline: 2px solid #FF1801;
+    outline-offset: 3px;
+  }
+}
+
 /* Custom Scrollbar for Webkit */
 ::-webkit-scrollbar {
   width: 8px;

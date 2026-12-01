@@ -10,6 +10,7 @@ import PageWrapper from "./components/PageWrapper";
 import { ErrorPanel, SnapshotNotice, Spinner } from './components/DataStates';
 import { getSchedule, getStandings, getRecentRaces } from './lib/data';
 import { getSafetyCarCounts } from './lib/openf1';
+import { getDriverPhotos } from './lib/driverPhotos';
 import { CURRENT_SEASON } from './lib/season';
 import { hasRaceFinished } from './utils/race';
 
@@ -32,9 +33,10 @@ async function NextRaceHero() {
 }
 
 async function StandingsSection() {
-  const [drivers, constructors] = await Promise.all([
+  const [drivers, constructors, photos] = await Promise.all([
     getStandings(CURRENT_SEASON, 'drivers'),
     getStandings(CURRENT_SEASON, 'constructors'),
+    getDriverPhotos(),
   ]);
 
   if (drivers.source === 'unavailable' && constructors.source === 'unavailable') {
@@ -46,8 +48,9 @@ async function StandingsSection() {
     <>
       {stale && <SnapshotNotice source="snapshot" round={stale.data.round} what="standings" />}
       <Standings
-        driverStandings={drivers.data.entries.slice(0, 3)}
-        constructorStandings={constructors.data.entries.slice(0, 3)}
+        drivers={{ round: drivers.data.round, entries: drivers.data.entries.slice(0, 5) }}
+        constructors={{ round: constructors.data.round, entries: constructors.data.entries.slice(0, 5) }}
+        photos={photos}
       />
     </>
   );

@@ -1,7 +1,9 @@
 "use client";
 import { useMemo, useState } from 'react';
 import { ArrowDown, ArrowUp, Trophy } from 'lucide-react';
+import Select from '../components/Select';
 import { POINTS, outlook, projectStandings } from '../lib/championship';
+import { getPodiumColor } from '../utils/podiumColors';
 
 const BUTTON = 'border border-white/15 rounded-sm px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-gray-300 hover:bg-white/10 cursor-pointer';
 
@@ -14,6 +16,7 @@ export default function TitleCalculator({ drivers, constructors, events, lastOrd
     const entries = kind === 'drivers' ? drivers : constructors;
     const limits = useMemo(() => outlook(entries, events, kind), [entries, events, kind]);
     const projected = projectStandings(entries, events, picks, kind, drivers);
+    const driverOptions = [{ value: '', label: 'Select driver' }, ...drivers.map(d => ({ value: d.id, label: d.name }))];
     const picked = Object.values(picks).some(order => order.some(Boolean));
 
     const choose = (event, index, driverId) => setPicks(previous => {
@@ -47,18 +50,17 @@ export default function TitleCalculator({ drivers, constructors, events, lastOrd
                         </div>
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                             {POINTS[event.type].map((points, index) => (
-                                <label key={index} className="flex items-center gap-2 min-w-0">
-                                    <span className="w-8 shrink-0 font-condensed font-black text-gray-400">P{index + 1}</span>
-                                    <select
+                                <div key={index} className="flex items-center gap-2 min-w-0">
+                                    <span aria-hidden="true" className="w-8 shrink-0 font-condensed font-black text-gray-400">P{index + 1}</span>
+                                    <Select
+                                        aria-label={`${event.raceName} ${event.type === 'sprint' ? 'sprint' : 'race'} P${index + 1}`}
                                         value={picks[event.key]?.[index] || ''}
-                                        onChange={e => choose(event, index, e.target.value)}
-                                        className="flex-1 min-w-0 bg-[#1A1A1A] border border-white/10 rounded-sm px-2 py-2 text-sm text-white cursor-pointer"
-                                    >
-                                        <option value="">Select driver</option>
-                                        {drivers.map(d => <option key={d.id} value={d.id}>{d.name}</option>)}
-                                    </select>
+                                        options={driverOptions}
+                                        onChange={driverId => choose(event, index, driverId)}
+                                        className="flex-1 px-3 py-2 text-sm"
+                                    />
                                     <span className="w-8 shrink-0 text-right text-xs tabular-nums text-[#FFCC00]">+{points}</span>
-                                </label>
+                                </div>
                             ))}
                         </div>
                     </fieldset>
@@ -103,7 +105,7 @@ export default function TitleCalculator({ drivers, constructors, events, lastOrd
                                 return (
                                     <tr key={entry.id} className="border-t border-white/5">
                                         <td className="py-2.5 pl-3 pr-2 whitespace-nowrap">
-                                            <span className="font-condensed font-black text-lg tabular-nums">{index + 1}</span>
+                                            <span className="font-condensed font-black text-lg tabular-nums" style={{ color: getPodiumColor(index + 1) }}>{index + 1}</span>
                                             {moved > 0 && <span className="ml-1 inline-flex items-center text-[10px] text-[#0ca30c]"><ArrowUp size={10} aria-label="up" />{moved}</span>}
                                             {moved < 0 && <span className="ml-1 inline-flex items-center text-[10px] text-[#e66767]"><ArrowDown size={10} aria-label="down" />{-moved}</span>}
                                         </td>
@@ -113,7 +115,7 @@ export default function TitleCalculator({ drivers, constructors, events, lastOrd
                                         </td>
                                         <td className="py-2.5 pr-2 text-right whitespace-nowrap tabular-nums">
                                             {entry.gained > 0 && <span className="mr-1.5 text-[10px] text-gray-400">+{entry.gained}</span>}
-                                            <span className="font-condensed font-bold text-lg text-[#FFCC00]">{entry.points}</span>
+                                            <span className="font-condensed font-bold text-lg" style={{ color: getPodiumColor(index + 1) }}>{entry.points}</span>
                                         </td>
                                         <td className="py-2.5 pr-2 text-right text-xs tabular-nums text-gray-500 hidden sm:table-cell">{limit.maxPoints}</td>
                                         <td className="py-2.5 pr-3 text-right text-xs whitespace-nowrap">

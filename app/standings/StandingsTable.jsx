@@ -1,19 +1,21 @@
 import { DriverAvatar, ConstructorLogo } from './StandingsImages';
 import { ErrorPanel, SnapshotNotice } from '../components/DataStates';
 import { getStandingsWithPodiums } from '../lib/data';
-import { getDriverHeadshots } from '../lib/openf1';
+import { getDriverPhotos } from '../lib/driverPhotos';
 import { getNationalityCode } from '../utils/flags';
 import { getConstructorLogo } from '../utils/constructorLogos';
-import { getDriverPhotoOverride } from '../utils/driverPhotos';
 import { getTeamColor } from '../utils/teamColors';
+import { getPodiumColor } from '../utils/podiumColors';
+import { CURRENT_SEASON } from '../lib/season';
 
 const HEAD = 'py-4 md:py-5 text-xs text-gray-400 font-bold uppercase tracking-[0.2em] font-condensed';
 
 export default async function StandingsTable({ season, view }) {
     const isDriverView = view === 'drivers';
-    const [{ data, source }, headshots] = await Promise.all([
+    const isCurrent = season === CURRENT_SEASON;
+    const [{ data, source }, photos] = await Promise.all([
         getStandingsWithPodiums(season, view),
-        isDriverView ? getDriverHeadshots() : {},
+        isDriverView ? getDriverPhotos() : {},
     ]);
 
     if (data.entries.length === 0) {
@@ -42,23 +44,31 @@ export default async function StandingsTable({ season, view }) {
                             const teamName = isDriverView ? item.Constructors?.at(-1)?.name : item.Constructor.name;
                             const teamColor = getTeamColor(teamName);
                             // Some unranked entries lack the "position" field entirely.
-                            const position = item.position || String(index + 1);
+                            // Excluded ones (McLaren, 2007) are marked "E" and have no place.
+                            const position = item.positionText === 'E' ? 'EX' : item.position || String(index + 1);
                             const summary = `${item.wins} ${item.wins === '1' ? 'win' : 'wins'} · ${item.podiums ?? '—'} podiums`;
+                            const podiumColor = getPodiumColor(position);
 
                             return (
                                 <tr
                                     key={isDriverView ? item.Driver.driverId : item.Constructor.constructorId}
-                                    className={`hover:bg-white/5 transition-colors ${Number(position) <= 3 ? 'bg-white/[0.02] border-l-2 border-l-[#FF1801]' : 'border-b border-white/5'}`}
+                                    className={`hover:bg-white/5 transition-colors ${podiumColor ? 'bg-white/[0.02] border-l-2' : 'border-b border-white/5'}`}
+                                    style={{ borderLeftColor: podiumColor }}
                                 >
                                     <td className="py-3 md:py-4 px-3 md:px-6 w-px">
-                                        <div className="text-2xl md:text-3xl font-extrabold italic tracking-tighter font-condensed tabular-nums text-white/50">{position}</div>
+                                        <div className="text-2xl md:text-3xl font-extrabold italic tracking-tighter font-condensed tabular-nums text-white/50" style={{ color: podiumColor }}>{position}</div>
                                     </td>
                                     <td className="py-3 md:py-4 pr-2 md:pr-6">
                                         <div className="flex items-center gap-3 md:gap-4">
                                             {isDriverView ? (
                                                 <DriverAvatar
                                                     driver={item.Driver}
-                                                    headshotUrl={getDriverPhotoOverride(item.Driver.code) || headshots[item.Driver.code]}
+                                                    headshotUrl={photos[item.Driver.driverId]}
+                                                    // Permanent numbers started in 2014 and can differ from a past season's.
+                                                    badge={isCurrent
+                                                        ? item.Driver.permanentNumber || item.Driver.code
+                                                        : `${item.Driver.givenName[0]}${item.Driver.familyName[0]}`}
+                                                    color={isCurrent ? null : teamColor}
                                                 />
                                             ) : (
                                                 <ConstructorLogo teamName={teamName} logo={getConstructorLogo(teamName)} />
@@ -88,7 +98,7 @@ export default async function StandingsTable({ season, view }) {
                                     )}
                                     <td className="py-3 md:py-4 px-3 md:px-6 text-right w-px">
                                         <div className="flex flex-col items-end">
-                                            <span className="text-xl md:text-2xl font-bold text-[#FFCC00] leading-none tabular-nums tracking-tighter font-condensed">{item.points}</span>
+                                            <span className="text-xl md:text-2xl font-bold text-white leading-none tabular-nums tracking-tighter font-condensed" style={{ color: podiumColor }}>{item.points}</span>
                                             <span className="text-[10px] text-gray-500 uppercase tracking-widest mt-1">PTS</span>
                                         </div>
                                     </td>

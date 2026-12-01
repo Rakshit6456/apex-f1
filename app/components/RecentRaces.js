@@ -1,6 +1,11 @@
 import Link from "next/link";
+import { ArrowRight, Play } from 'lucide-react';
+import SectionHeader from './SectionHeader';
 import { CURRENT_SEASON } from '../lib/season';
+import { replayIndex } from '../data/replayIndex';
 import { isRetirement } from '../utils/race';
+import { getPodiumColor } from '../utils/podiumColors';
+import { getTeamColor } from '../utils/teamColors';
 
 const driverName = (result) => `${result.Driver.givenName} ${result.Driver.familyName}`;
 
@@ -10,7 +15,6 @@ const summarize = (race, safetyCars) => {
         round: race.round,
         raceName: race.raceName,
         circuitName: race.Circuit.circuitName,
-        locality: race.Circuit.Location.locality,
         country: race.Circuit.Location.country,
         date: race.date,
         top3: race.Results.slice(0, 3).map(r => ({
@@ -23,106 +27,110 @@ const summarize = (race, safetyCars) => {
         totalLaps: race.Results[0]?.laps,
         safetyCars: safetyCars[race.date],
         retirements: race.Results.filter(r => isRetirement(r.status)).length,
+        hasReplay: replayIndex.some(r => r.season === String(CURRENT_SEASON) && r.round === race.round),
     };
 };
 
-const StatChip = ({ label, value }) => (
-    <div className="flex items-center gap-3 px-4 py-2 bg-black/40 border border-white/10 rounded-full">
-        <span className="text-xs uppercase tracking-widest text-gray-500">{label}</span>
-        <span className="text-sm font-bold text-white tabular-nums">{value}</span>
-    </div>
-);
+const LABEL = 'text-xs font-semibold uppercase tracking-[0.15em] text-gray-500';
 
-const RaceCard = ({ race, isLatest }) => {
+function Stat({ label, value }) {
+    return (
+        <div className="flex flex-col-reverse items-center gap-1 px-2 py-3 text-center">
+            <dt className="text-xs font-medium text-gray-500">{label}</dt>
+            <dd className="font-condensed text-2xl font-extrabold leading-none tabular-nums text-white">{value}</dd>
+        </div>
+    );
+}
+
+function RaceCard({ race, isLatest }) {
     const dateLabel = race.date
-        ? new Date(race.date).toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric', timeZone: 'UTC' })
+        ? new Date(race.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' })
         : '';
 
     return (
-        <article className="relative bg-[#1A1A1A] border border-white/5 rounded-xl p-6 overflow-hidden hover:border-[#FF1801]/30 transition-colors">
-            {isLatest && (
-                <>
-                    <div className="absolute inset-x-0 top-0 h-1 bg-gradient-to-r from-[#FF1801] to-transparent"></div>
-                    <div className="absolute top-0 right-0 bg-[#FF1801] text-black text-[10px] font-bold tracking-widest px-3 py-0.5 uppercase rounded-bl-lg">
-                        Latest
-                    </div>
-                </>
-            )}
-
-            <div className="flex items-center justify-between mb-4">
-                <div className="text-[10px] uppercase tracking-[0.3em] text-gray-500">Round {race.round}</div>
-                <div className="text-[10px] uppercase tracking-[0.3em] text-gray-500">{race.country}</div>
-            </div>
-
-            <h3 className="text-xl font-extrabold uppercase text-white tracking-tight">{race.raceName}</h3>
-            <div className="text-xs text-gray-500 mt-1">
-                {race.locality} • {race.circuitName}
-            </div>
-            <div className="text-xs text-gray-400 mt-2">{dateLabel}</div>
-
-            <div className="mt-4 mb-2 text-[10px] uppercase tracking-widest text-[#A855F7] font-semibold">
-                FL: {race.fastestLap?.driver || "—"} • {race.fastestLap?.time || "—"}
-            </div>
-            <div className="bg-[#0E0E0E] border border-white/5 rounded-lg px-4 py-3">
-                <div className="space-y-3">
-                    {race.top3.map((driver) => (
-                        <div key={`${race.round}-${driver.position}`} className="flex items-center justify-between">
-                            <div className="flex items-center gap-3">
-                                <span className="text-lg font-bold text-[#FFCC00] tabular-nums">{driver.position}</span>
-                                <div className="flex flex-col">
-                                    <span className="text-sm font-bold text-white uppercase tracking-wide">{driver.name}</span>
-                                    <span className="text-[10px] uppercase tracking-widest text-gray-500">{driver.team}</span>
-                                </div>
-                            </div>
-                            <span className="text-sm font-mono text-gray-300 tabular-nums">{driver.time || "—"}</span>
-                        </div>
-                    ))}
+        <article className={`flex flex-col rounded-sm border border-t-2 bg-[#161616] transition-colors ${isLatest ? 'border-white/10 border-t-[#FF1801]' : 'border-white/10 hover:border-white/25'}`}>
+            <header className="px-5 pt-5 pb-4 sm:px-6">
+                <div className="flex items-center justify-between gap-3">
+                    <span className={LABEL}>Round {race.round} · {race.country}</span>
+                    {isLatest && <span className="rounded-sm bg-[#FF1801] px-2 py-0.5 text-[11px] font-bold uppercase tracking-[0.15em] text-white">Latest</span>}
                 </div>
+                <h3 className="mt-3 font-condensed text-3xl font-extrabold uppercase italic leading-none text-white">{race.raceName}</h3>
+                <p className="mt-2 text-sm text-gray-400">{race.circuitName}</p>
+                <p className="mt-0.5 text-sm text-gray-500">{dateLabel}</p>
+            </header>
+
+            <ol className="divide-y divide-white/5 border-y border-white/10 bg-black/25">
+                {race.top3.map((driver) => (
+                    <li key={driver.position} className="flex items-center gap-3 px-5 py-3 sm:px-6">
+                        <span className="w-5 shrink-0 text-center font-condensed text-2xl font-extrabold italic tabular-nums" style={{ color: getPodiumColor(driver.position) }}>{driver.position}</span>
+                        <span aria-hidden="true" className="h-9 w-[3px] shrink-0 rounded-full" style={{ background: getTeamColor(driver.team) }} />
+                        <div className="min-w-0 flex-1">
+                            <div className="font-condensed text-lg font-bold uppercase leading-tight tracking-wide text-white">{driver.name}</div>
+                            <div className="text-sm text-gray-500">{driver.team}</div>
+                        </div>
+                        <span className="shrink-0 font-condensed text-base font-semibold tabular-nums text-gray-300">{driver.time || "—"}</span>
+                    </li>
+                ))}
+            </ol>
+
+            <div className="flex flex-1 items-start justify-between gap-3 px-5 py-4 sm:px-6">
+                <div>
+                    {/* Purple marks the fastest lap on F1 timing screens. */}
+                    <div className="text-xs font-semibold uppercase tracking-[0.15em] text-[#B97CFF]">Fastest lap</div>
+                    <div className="mt-1 text-sm text-gray-300">{race.fastestLap?.driver || "—"}</div>
+                </div>
+                <div className="font-condensed text-xl font-bold tabular-nums text-white">{race.fastestLap?.time || "—"}</div>
             </div>
 
-            <div className="mt-5 flex flex-wrap gap-3">
-                <StatChip label="Laps" value={race.totalLaps || "—"} />
-                <StatChip label="Safety Cars" value={race.safetyCars ?? "—"} />
-                <StatChip label="Retirements" value={race.retirements ?? "—"} />
-            </div>
+            <dl className="grid grid-cols-3 divide-x divide-white/10 border-t border-white/10">
+                <Stat label="Laps" value={race.totalLaps || "—"} />
+                <Stat label="Safety cars" value={race.safetyCars ?? "—"} />
+                <Stat label="Retirements" value={race.retirements} />
+            </dl>
 
-            <div className="mt-6 flex justify-start">
+            <div className="flex divide-x divide-white/10 border-t border-white/10">
                 <Link
                     href={`/results?season=${CURRENT_SEASON}&round=${race.round}`}
-                    className="text-[10px] uppercase tracking-widest border border-white/20 rounded-full px-4 py-2 text-white hover:bg-white/10 transition-colors"
+                    aria-label={`Full results of the ${race.raceName}`}
+                    className="group flex flex-1 items-center justify-between gap-2 px-5 py-4 text-sm font-bold uppercase tracking-[0.15em] text-white transition-colors hover:bg-white/5 hover:text-[#FF1801] sm:px-6"
                 >
-                    Full Results &rarr;
+                    Full results
+                    <ArrowRight size={16} aria-hidden="true" className="transition-transform group-hover:translate-x-1" />
                 </Link>
+                {race.hasReplay && (
+                    <Link
+                        href={`/replay?round=${race.round}`}
+                        aria-label={`Replay of the ${race.raceName}`}
+                        className="flex items-center gap-2 px-5 py-4 text-sm font-bold uppercase tracking-[0.15em] text-gray-300 transition-colors hover:bg-white/5 hover:text-[#FF1801]"
+                    >
+                        <Play size={14} aria-hidden="true" />
+                        Replay
+                    </Link>
+                )}
             </div>
         </article>
     );
-};
+}
 
 export default function RecentRaces({ races, safetyCars }) {
     const summaries = races.map(race => summarize(race, safetyCars));
 
     return (
-        <section className="bg-[#0F0F0F] py-12 md:py-20 px-6 md:px-8 border-t border-white/5">
+        <section aria-labelledby="recent-races-title" className="border-t border-white/5 bg-[#0A0A0A] px-6 py-12 md:px-8 md:py-20">
             <div className="container mx-auto">
-                <div className="flex flex-col md:flex-row md:items-center justify-between mb-10 gap-6">
-                    <div>
-                        <h4 className="text-[#FF1801] text-[10px] md:text-xs font-bold tracking-[0.4em] uppercase mb-2 font-condensed">{CURRENT_SEASON} Season</h4>
-                        <h2 className="text-4xl md:text-6xl font-extrabold text-white uppercase italic tracking-tighter font-condensed leading-[0.9]">
-                            Recent<br />
-                            <span className="text-[#FF1801]">Races</span>
-                        </h2>
-                    </div>
+                <SectionHeader id="recent-races-title" eyebrow={`${CURRENT_SEASON} Season`} title="Recent" accent="Races">
                     <Link
                         href={`/results?season=${CURRENT_SEASON}`}
-                        className="text-xs font-bold uppercase tracking-[0.2em] border border-white/10 rounded-sm px-6 py-3 text-white hover:bg-white/5 transition-colors font-condensed italic skew-x-[-12deg] w-fit"
+                        className="group inline-flex w-fit items-center gap-3 rounded-sm border border-white/15 px-5 py-3 text-sm font-bold uppercase tracking-[0.15em] text-white transition-colors hover:border-[#FF1801] hover:text-[#FF1801]"
                     >
-                        <span className="block skew-x-[12deg]">All Results &rarr;</span>
+                        All results
+                        <ArrowRight size={16} aria-hidden="true" className="transition-transform group-hover:translate-x-1" />
                     </Link>
-                </div>
+                </SectionHeader>
 
-                <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-                    {summaries.map((race, idx) => (
-                        <RaceCard key={`${race.round}-${race.raceName}`} race={race} isLatest={idx === 0} />
+                <div className="grid grid-cols-1 gap-4 lg:grid-cols-3 lg:gap-6">
+                    {summaries.map((race, index) => (
+                        <RaceCard key={race.round} race={race} isLatest={index === 0} />
                     ))}
                 </div>
             </div>

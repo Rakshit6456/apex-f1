@@ -1,74 +1,101 @@
-import React from 'react';
 import Link from 'next/link';
+import { ArrowRight } from 'lucide-react';
+import SectionHeader from './SectionHeader';
+import { DriverAvatar, ConstructorLogo } from '../standings/StandingsImages';
 import { CURRENT_SEASON } from '../lib/season';
+import { getConstructorLogo } from '../utils/constructorLogos';
+import { getPodiumColor } from '../utils/podiumColors';
+import { getTeamColor } from '../utils/teamColors';
 
-const StandingsCard = ({ title, items, href }) => {
+// Half points are possible, so trim floating point noise.
+const gapBetween = (leader, points) => Number((Number(leader) - Number(points)).toFixed(1));
+
+function StandingsCard({ title, round, rows, href, action }) {
     return (
-        <div className="bg-[#1A1A1A] rounded-lg p-6 border border-white/5 relative overflow-hidden group hover:border-[#FF1801]/30 transition-all duration-300">
-            {/* Accent Line */}
-            <div className="absolute left-0 top-6 bottom-6 w-1 bg-[#FF1801]"></div>
+        <article className="flex flex-col rounded-sm border border-white/10 bg-[#161616]">
+            <header className="flex items-baseline justify-between gap-3 border-b border-white/10 px-4 py-4 sm:px-6">
+                <h3 className="font-condensed text-2xl font-extrabold uppercase italic text-white">{title}</h3>
+                {round && <span className="text-xs font-semibold uppercase tracking-[0.15em] text-gray-500">After round {round}</span>}
+            </header>
 
-            <div className="pl-6 mb-8">
-                <h3 className="text-xs uppercase tracking-widest text-gray-500 mb-6">{title}</h3>
+            <ol className="flex-1 divide-y divide-white/5">
+                {rows.map((row, index) => {
+                    const color = getPodiumColor(row.position);
+                    const gap = gapBetween(rows[0].points, row.points);
 
-                <div className="space-y-6">
-                    {items.map((item, index) => (
-                        <div key={index} className="flex justify-between items-end relative gap-3">
-                            <div className="flex gap-4">
-                                <span className="text-4xl font-bold text-white leading-none tabular-nums">{item.rank}</span>
-                                <div className="flex flex-col justify-end pb-1">
-                                    <span className="text-sm font-bold text-white uppercase tracking-wide leading-none mb-1">{item.name}</span>
-                                    <span className="text-[10px] text-[#FF1801] uppercase tracking-wider leading-none">{item.team}</span>
+                    return (
+                        <li key={row.id} className={`flex items-center gap-3 px-4 py-4 sm:gap-4 sm:px-6 ${index === 0 ? 'bg-gradient-to-r from-[#F2C14E]/10 to-transparent' : ''}`}>
+                            <span className="w-6 shrink-0 text-center font-condensed text-3xl font-extrabold italic tabular-nums text-gray-500" style={{ color }}>{row.position}</span>
+                            <span aria-hidden="true" className="h-10 w-[3px] shrink-0 rounded-full" style={{ background: row.teamColor }} />
+                            {row.image}
+                            <div className="min-w-0 flex-1">
+                                <div className="font-condensed text-lg font-bold uppercase leading-tight tracking-wide text-white sm:text-xl">{row.name}</div>
+                                <div className="mt-0.5 text-sm text-gray-400">{row.detail}</div>
+                            </div>
+                            <div className="shrink-0 text-right">
+                                <div className="font-condensed text-2xl font-extrabold leading-none tabular-nums text-white sm:text-3xl" style={{ color }}>
+                                    {row.points}
+                                    <span className="sr-only"> points</span>
                                 </div>
+                                <div className="mt-1 text-xs font-medium tabular-nums text-gray-500">{index === 0 ? 'Leader' : gap ? `−${gap}` : 'Level'}</div>
                             </div>
-                            <div className="flex flex-col items-end pb-1">
-                                <span className="text-xl font-bold text-[#FFCC00] leading-none tabular-nums">{item.points}</span>
-                                <span className="text-[8px] text-gray-500 uppercase tracking-widest mt-1">PTS</span>
-                            </div>
-                        </div>
-                    ))}
-                </div>
-            </div>
+                        </li>
+                    );
+                })}
+            </ol>
 
-            <div className="flex justify-end mt-4">
-                <Link href={href} className="text-[10px] uppercase tracking-widest border border-white/20 rounded-full px-4 py-2 text-white hover:bg-white/10 transition-colors">
-                    Full Standings &rarr;
-                </Link>
-            </div>
-
-        </div>
+            <Link href={href} className="group flex items-center justify-between border-t border-white/10 px-4 py-4 text-sm font-bold uppercase tracking-[0.15em] text-white transition-colors hover:bg-white/5 hover:text-[#FF1801] sm:px-6">
+                {action}
+                <ArrowRight size={16} aria-hidden="true" className="transition-transform group-hover:translate-x-1" />
+            </Link>
+        </article>
     );
-};
+}
 
-export default function Standings({ driverStandings, constructorStandings }) {
-    const drivers = driverStandings.map(d => ({
-        rank: d.position,
-        name: `${d.Driver.givenName} ${d.Driver.familyName}`,
-        team: d.Constructors[0]?.name,
-        points: d.points
-    }));
+export default function Standings({ drivers, constructors, photos }) {
+    const driverRows = drivers.entries.map((item, index) => {
+        const team = item.Constructors?.at(-1)?.name;
+        return {
+            id: item.Driver.driverId,
+            position: item.position || String(index + 1),
+            name: `${item.Driver.givenName} ${item.Driver.familyName}`,
+            detail: team,
+            teamColor: getTeamColor(team),
+            points: item.points,
+            image: (
+                <DriverAvatar
+                    headshotUrl={photos[item.Driver.driverId]}
+                    badge={item.Driver.permanentNumber || item.Driver.code}
+                />
+            ),
+        };
+    });
 
-    const teams = constructorStandings.map(c => ({
-        rank: c.position,
-        name: c.Constructor.name,
-        team: c.Constructor.nationality, // nationality is the subtitle for teams
-        points: c.points
-    }));
+    const constructorRows = constructors.entries.map((item, index) => {
+        const { name, constructorId } = item.Constructor;
+        return {
+            id: constructorId,
+            position: item.position || String(index + 1),
+            name,
+            detail: `${item.wins} ${item.wins === '1' ? 'win' : 'wins'}`,
+            teamColor: getTeamColor(name),
+            points: item.points,
+            image: <ConstructorLogo teamName={name} logo={getConstructorLogo(name)} />,
+        };
+    });
 
     return (
-        <section className="bg-[#121212] py-12 md:py-20 px-6 md:px-8">
+        <section aria-labelledby="standings-title" className="border-t border-white/5 bg-[#0F0F0F] px-6 py-12 md:px-8 md:py-20">
             <div className="container mx-auto">
-                <div className="mb-10 md:mb-12">
-                    <h4 className="text-[#FF1801] text-[10px] md:text-xs font-bold tracking-[0.4em] uppercase mb-2 font-condensed">{CURRENT_SEASON} World Championship</h4>
-                    <h2 className="text-4xl md:text-6xl font-extrabold text-white uppercase italic tracking-tighter font-condensed leading-[0.9]">
-                        Standings<br />
-                        <span className="text-[#FF1801]">Snapshots</span>
-                    </h2>
-                </div>
+                <SectionHeader id="standings-title" eyebrow={`${CURRENT_SEASON} World Championship`} title="Standings" accent="Snapshot">
+                    <p className="max-w-md text-base leading-relaxed text-gray-400">
+                        The top five in both championships, with each gap to the leader.
+                    </p>
+                </SectionHeader>
 
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-                    <StandingsCard title="Driver Championship" items={drivers} href="/standings" />
-                    <StandingsCard title="Constructor Championship" items={teams} href="/standings?view=constructors" />
+                <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-6">
+                    <StandingsCard title="Drivers" round={drivers.round} rows={driverRows} href="/standings" action="Full driver standings" />
+                    <StandingsCard title="Constructors" round={constructors.round} rows={constructorRows} href="/standings?view=constructors" action="Full constructor standings" />
                 </div>
             </div>
         </section>

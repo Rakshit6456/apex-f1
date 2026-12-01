@@ -3,7 +3,8 @@ import { useState } from 'react';
 
 const SIZE = 'w-8 h-8 md:w-10 md:h-10 rounded-full flex-shrink-0';
 
-export function DriverAvatar({ driver, headshotUrl }) {
+// Without a photo, a badge stands in, tinted with the team colour when one is given.
+export function DriverAvatar({ headshotUrl, badge, color }) {
     const [imgFailed, setImgFailed] = useState(false);
 
     if (headshotUrl && !imgFailed) {
@@ -19,8 +20,12 @@ export function DriverAvatar({ driver, headshotUrl }) {
     }
 
     return (
-        <div aria-hidden="true" className={`${SIZE} bg-[#FF1801]/10 text-[#FF1801] flex items-center justify-center text-xs font-bold font-condensed`}>
-            {driver.permanentNumber || driver.code || '?'}
+        <div
+            aria-hidden="true"
+            className={`${SIZE} flex items-center justify-center text-xs font-bold font-condensed ${color ? 'bg-white/5 border' : 'bg-[#FF1801]/10 text-[#FF1801]'}`}
+            style={color ? { color, borderColor: color } : undefined}
+        >
+            {badge || '?'}
         </div>
     );
 }
