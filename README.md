@@ -7,7 +7,7 @@ Your pit wall, anywhere: a Formula 1 dashboard built with Next.js.
 | Page | What it shows |
 | --- | --- |
 | Home | Next race countdown (or the champion), season highlights, standings and recent results |
-| Calendar | Every round, with session times in your time zone and circuit history |
+| Calendar | Every round, with session times in your time zone and circuit history, plus a preview of next season |
 | Results | Race classifications from 2005 onwards |
 | Standings | Driver and constructor tables by season |
 | Title Race | Points progression, plus a title calculator during the season and a recap after it |
@@ -43,6 +43,7 @@ Then open http://localhost:3000.
 
 - Results and standings come from the [Jolpi (Ergast) API](https://api.jolpi.ca/ergast/f1). If it fails, the current season falls back to the saved copy in `app/data`.
 - Practice times, safety cars, driver photos and replay details come from [OpenF1](https://openf1.org).
+- The 2027 preview uses the announced dates in `app/data/calendar2027.js` until the API publishes that season. If a race moves before then, edit that file.
 - Season highlights are written by hand in `app/data/highlights2026.js`. Their photos belong to Formula1.com.
 
 ## Settings

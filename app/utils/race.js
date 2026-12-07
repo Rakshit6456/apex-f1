@@ -33,3 +33,11 @@ export const isRetirement = (status) => {
     if (['Finished', 'Lapped', 'Did not start'].includes(status)) return false;
     return !status.startsWith('+');
 };
+
+// Shifts a YYYY-MM-DD date by whole days.
+export const addDays = (date, days) =>
+    new Date(Date.parse(`${date}T00:00:00Z`) + days * 86400000).toISOString().slice(0, 10);
+
+// Calendar days from now (UTC) to race day, for races with or without a start time.
+export const daysUntil = (race, now = new Date()) =>
+    Math.max(0, Math.ceil((Date.parse(`${race.date}T00:00:00Z`) - now) / 86400000));

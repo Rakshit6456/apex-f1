@@ -7,7 +7,7 @@ import SeasonHighlights from "./components/SeasonHighlights";
 import Features from "./components/Features";
 import PageWrapper from "./components/PageWrapper";
 import { ErrorPanel, SnapshotNotice, Spinner } from './components/DataStates';
-import { getSchedule, getStandings, getRecentRaces } from './lib/data';
+import { getNextSchedule, getSchedule, getStandings, getRecentRaces } from './lib/data';
 import { getSafetyCarCounts } from './lib/openf1';
 import { getDriverPhotos } from './lib/driverPhotos';
 import { crownedChampion } from './lib/championship';
@@ -22,7 +22,8 @@ async function NextRaceHero() {
   const champion = nextRace
     ? null
     : crownedChampion(schedule, (await getStandings(CURRENT_SEASON, 'drivers')).data, now);
-  return <Hero nextRace={nextRace} champion={champion} serverNow={now.getTime()} />;
+  const opener = nextRace ? null : (await getNextSchedule()).data[0];
+  return <Hero nextRace={nextRace} champion={champion} opener={opener} serverNow={now.getTime()} />;
 }
 
 async function StandingsSection() {

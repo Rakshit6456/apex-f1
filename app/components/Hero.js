@@ -2,8 +2,8 @@
 import Image from 'next/image';
 import Link from 'next/link';
 import { useState, useEffect } from 'react';
-import { getRaceStart } from '../utils/race';
-import { CURRENT_SEASON } from '../lib/season';
+import { daysUntil, getRaceStart } from '../utils/race';
+import { CURRENT_SEASON, NEXT_SEASON } from '../lib/season';
 
 function ChampionCard({ champion: { entry, margin } }) {
     return (
@@ -28,7 +28,26 @@ function ChampionCard({ champion: { entry, margin } }) {
     );
 }
 
-export default function Hero({ nextRace, champion, serverNow }) {
+function OpenerCard({ race, now }) {
+    const days = daysUntil(race, now);
+
+    return (
+        <Link
+            href={`/calendar?season=${NEXT_SEASON}`}
+            className="relative lg:self-end max-w-full mt-3 flex items-center gap-4 rounded-xl border border-white/10 bg-black/60 px-5 py-3 backdrop-blur-xl transition-colors hover:border-[#FF1801]/60 z-30"
+        >
+            <span className="text-2xl md:text-3xl font-extrabold text-white font-condensed tabular-nums">{days}</span>
+            <span>
+                <span className="block text-[10px] uppercase text-[#FF1801] font-bold tracking-[0.2em] font-condensed">{days === 1 ? 'Day' : 'Days'} to {NEXT_SEASON}</span>
+                <span className="block text-xs md:text-sm text-white font-bold uppercase font-condensed">
+                    {race.raceName} · {new Date(race.date).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' })}
+                </span>
+            </span>
+        </Link>
+    );
+}
+
+export default function Hero({ nextRace, champion, opener, serverNow }) {
     // Starting from the server's clock keeps the first browser render identical.
     const [now, setNow] = useState(serverNow);
 
@@ -89,6 +108,7 @@ export default function Hero({ nextRace, champion, serverNow }) {
                 <div className="relative flex flex-col justify-center items-center min-h-[320px]">
 
                     {!nextRace && champion && <ChampionCard champion={champion} />}
+                    {!nextRace && opener && now && <OpenerCard race={opener} now={now} />}
 
                     {/* Countdown Timer - Repositioned for mobile */}
                     {nextRace && (

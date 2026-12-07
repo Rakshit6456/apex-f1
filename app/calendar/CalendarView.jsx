@@ -1,14 +1,17 @@
 "use client";
 import React, { useState, useEffect } from 'react';
+import Link from 'next/link';
 import PageHeader from "../components/PageHeader";
 import PageWrapper from "../components/PageWrapper";
 import RaceDetailsModal from "../components/RaceDetailsModal";
 import { SnapshotNotice } from '../components/DataStates';
 import { CURRENT_SEASON } from '../lib/season';
 import { getCountryFlag } from '../utils/flags';
-import { getRaceStart, hasRaceFinished, formatDateRange } from '../utils/race';
+import { getRaceStart, hasRaceFinished, formatDateRange, daysUntil } from '../utils/race';
 
-export default function CalendarView({ races, source, serverNow }) {
+export default function CalendarView({ season, seasons, races, source, serverNow }) {
+    // A season that has not started yet is shown without progress, filters or race details.
+    const preview = season > CURRENT_SEASON;
     const [filter, setFilter] = useState('ALL'); // ALL, UPCOMING, PAST
     // Starting from the server's clock keeps the first browser render identical.
     const [now, setNow] = useState(() => new Date(serverNow));
@@ -39,7 +42,7 @@ export default function CalendarView({ races, source, serverNow }) {
 
     const msToNext = nextRace ? Math.max(0, getRaceStart(nextRace) - now) : 0;
     const countdown = {
-        days: Math.floor(msToNext / (1000 * 60 * 60 * 24)),
+        days: nextRace && !nextRace.time ? daysUntil(nextRace, now) : Math.floor(msToNext / (1000 * 60 * 60 * 24)),
         hours: Math.floor(msToNext / (1000 * 60 * 60)) % 24,
         minutes: Math.floor(msToNext / (1000 * 60)) % 60,
     };
@@ -51,15 +54,36 @@ export default function CalendarView({ races, source, serverNow }) {
                     title="Race"
                     subtitle="Calendar"
                     eyebrow="World Championship Schedule"
-                    watermark={String(CURRENT_SEASON)}
-                    description={`${races.length} rounds across ${countryCount} countries. Follow the complete ${CURRENT_SEASON} F1 season schedule with all circuits and dates.`}
+                    watermark={String(season)}
+                    description={`${races.length} rounds across ${countryCount} countries. ${preview ? `A first look at the ${season} season. Dates can still change.` : `Follow the complete ${season} F1 season schedule with all circuits and dates.`}`}
                 >
                     <Stat label="TOTAL RACES" val={races.length} color="text-white" />
-                    <Stat label="COMPLETED" val={completedRaces} color="text-yellow-400" />
-                    <Stat label="REMAINING" val={remainingRaces} color="text-[#FF1801]" />
+                    {preview ? (
+                        <Stat label="SPRINTS" val={races.filter(r => r.Sprint).length} color="text-[#FF1801]" />
+                    ) : (
+                        <>
+                            <Stat label="COMPLETED" val={completedRaces} color="text-yellow-400" />
+                            <Stat label="REMAINING" val={remainingRaces} color="text-[#FF1801]" />
+                        </>
+                    )}
                 </PageHeader>
 
                 <SnapshotNotice source={source} what="calendar" />
+
+            {seasons.length > 1 && (
+                <nav aria-label="Calendar season" className="flex gap-2 px-6 md:px-12 py-3 border-b border-white/5">
+                    {seasons.map(year => (
+                        <Link
+                            key={year}
+                            href={year === CURRENT_SEASON ? '/calendar' : `/calendar?season=${year}`}
+                            aria-current={year === season ? 'page' : undefined}
+                            className={`px-6 py-2 border rounded-sm font-condensed text-sm font-black tracking-[0.2em] transition-colors ${year === season ? 'border-[#FF1801] bg-[#FF1801] text-white' : 'border-white/10 text-gray-400 hover:border-white/40 hover:text-white'}`}
+                        >
+                            {year}
+                        </Link>
+                    ))}
+                </nav>
+            )}
 
             {/* Next Race Banner */}
             {nextRace && (
@@ -80,6 +104,8 @@ export default function CalendarView({ races, source, serverNow }) {
                                 </span>
                                 <span className="text-[9px] md:text-[10px] text-white/50 font-bold tracking-widest uppercase">Days</span>
                             </div>
+                            {nextRace.time && (
+                                <>
                             <div className="h-8 md:h-10 w-[1px] bg-white/10"></div>
                             <div className="text-center">
                                 <span className="block text-2xl md:text-3xl font-black text-white font-condensed leading-none">
@@ -94,6 +120,8 @@ export default function CalendarView({ races, source, serverNow }) {
                                 </span>
                                 <span className="text-[9px] md:text-[10px] text-white/50 font-bold tracking-widest uppercase">Min</span>
                             </div>
+                                </>
+                            )}
                         </div>
 
                         <div className="text-center lg:text-right">
@@ -107,6 +135,7 @@ export default function CalendarView({ races, source, serverNow }) {
             )}
 
             {/* Season Progress (the race counts are in the page header) */}
+            {!preview && (<>
             <section className="py-3 px-6 md:px-12 bg-[#0D0D0D] border-b border-white/5">
                 <div className="container-custom flex items-center gap-4">
                     <h3 className="text-sm font-black text-white font-condensed italic uppercase tracking-wide whitespace-nowrap">Season Progress</h3>
@@ -148,6 +177,8 @@ export default function CalendarView({ races, source, serverNow }) {
                 </div>
             </div>
 
+            </>)}
+
             {/* Grid */}
             <section className="py-5 md:py-6 px-6 md:px-12">
                 <div className="container-custom grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -158,11 +189,13 @@ export default function CalendarView({ races, source, serverNow }) {
                         return (
                             <div
                                 key={race.round}
-                                onClick={() => setSelectedRace(race)}
-                                role="button"
-                                tabIndex={0}
-                                onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedRace(race); } }}
-                                className={`group relative bg-[#0F0F0F] border-t-4 transition-all hover:-translate-y-1 cursor-pointer ${isPast ? 'opacity-50 border-gray-700' : isNext ? 'border-[#FF1801] bg-[#151515]' : 'border-white/10'}`}
+                                {...(!preview && {
+                                    onClick: () => setSelectedRace(race),
+                                    role: 'button',
+                                    tabIndex: 0,
+                                    onKeyDown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); setSelectedRace(race); } },
+                                })}
+                                className={`group relative bg-[#0F0F0F] border-t-4 transition-all ${preview ? '' : 'hover:-translate-y-1 cursor-pointer'} ${isPast ? 'opacity-50 border-gray-700' : isNext ? 'border-[#FF1801] bg-[#151515]' : 'border-white/10'}`}
                                 style={{ animationDelay: `${index * 0.05}s` }}
                             >
                                 {isNext && (
@@ -175,7 +208,7 @@ export default function CalendarView({ races, source, serverNow }) {
                                     <div className="flex justify-between items-start mb-6">
                                         <span className="text-gray-500 font-condensed text-xs font-black tracking-[0.2em] uppercase">Round {race.round.padStart(2, '0')}</span>
                                         <span className={`text-[11px] font-black tracking-widest uppercase px-3 py-1 rounded-sm ${isPast ? 'bg-white/5 text-gray-500' : 'border border-[#FFD700] text-[#FFD700]'}`}>
-                                            {isPast ? 'FINISHED' : 'UPCOMING'}
+                                            {isPast ? 'FINISHED' : preview && race.Sprint ? 'SPRINT' : 'UPCOMING'}
                                         </span>
                                     </div>
 
@@ -188,11 +221,11 @@ export default function CalendarView({ races, source, serverNow }) {
                                             <div className={`text-xl font-black font-condensed uppercase italic ${isNext ? 'text-[#FF1801]' : 'text-gray-300'}`}>
                                                 {formatDateRange(race)}
                                             </div>
-                                            <div className="text-xs text-gray-500 font-bold tracking-widest uppercase">{CURRENT_SEASON}</div>
+                                            <div className="text-xs text-gray-500 font-bold tracking-widest uppercase">{season}</div>
                                         </div>
                                         {!isPast && (
                                             <div className={`text-xs font-black uppercase tracking-widest ${isNext ? 'text-[#FF1801]' : 'text-gray-600'}`}>
-                                                {getRaceStart(race) > now ? `IN ${Math.ceil((getRaceStart(race) - now) / (1000 * 60 * 60 * 24))} DAYS` : 'RACE DAY'}
+                                                {getRaceStart(race) > now ? `IN ${race.time ? Math.ceil((getRaceStart(race) - now) / (1000 * 60 * 60 * 24)) : daysUntil(race, now)} DAYS` : 'RACE DAY'}
                                             </div>
                                         )}
                                     </div>
@@ -200,7 +233,7 @@ export default function CalendarView({ races, source, serverNow }) {
 
                                 <div className="px-8 py-5 bg-black/40 border-t border-white/5 flex justify-between items-center group-hover:bg-[#FF1801]/5 transition-colors">
                                     <span className="text-xs text-gray-600 font-bold uppercase tracking-widest truncate max-w-[180px]">{race.Circuit.circuitName}</span>
-                                    <span className="text-xs text-[#FF1801] font-black uppercase tracking-widest italic opacity-0 group-hover:opacity-100 transition-all">Details →</span>
+                                    {!preview && <span className="text-xs text-[#FF1801] font-black uppercase tracking-widest italic opacity-0 group-hover:opacity-100 transition-all">Details →</span>}
                                 </div>
                             </div>
                         );

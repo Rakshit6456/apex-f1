@@ -1,11 +1,12 @@
 import 'server-only';
 import { cache } from 'react';
 import { ergast, ergastAllRaces, cacheTimeFor } from './ergast';
-import { CURRENT_SEASON } from './season';
+import { CURRENT_SEASON, NEXT_SEASON } from './season';
 import { schedule2026 } from '../data/schedule2026';
 import { results2026 } from '../data/results2026';
 import { sprints2026 } from '../data/sprints2026';
 import { standings2026 } from '../data/standings2026';
+import { calendar2027 } from '../data/calendar2027';
 import { hasRaceFinished } from '../utils/race';
 
 // Every loader resolves to { data, source }, so pages can say what they are showing:
@@ -35,6 +36,18 @@ export const getSchedule = cache((year) => load(
     isSnapshotSeason(year) && (() => schedule2026),
     [],
 ));
+
+// Next season's calendar: the API's once it has one, until then the announced dates.
+// data is empty if there is neither.
+export const getNextSchedule = cache(async () => {
+    try {
+        const races = (await ergast(`${NEXT_SEASON}.json?limit=100`, 3600)).RaceTable.Races;
+        if (races.length) return { data: races };
+    } catch (error) {
+        console.error(`[data] ${NEXT_SEASON} schedule: ${error.message}`);
+    }
+    return { data: calendar2027.filter(race => race.season === String(NEXT_SEASON)) };
+});
 
 const STANDINGS = {
     drivers: {
