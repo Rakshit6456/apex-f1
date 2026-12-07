@@ -131,5 +131,11 @@ export const replayIndex = [
     "round": "22",
     "raceName": "Qatar Grand Prix",
     "date": "2026-11-29"
+  },
+  {
+    "season": "2026",
+    "round": "23",
+    "raceName": "Abu Dhabi Grand Prix",
+    "date": "2026-12-06"
   }
 ];

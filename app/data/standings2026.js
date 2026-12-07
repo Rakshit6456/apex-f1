@@ -5,7 +5,7 @@ export const standings2026 = {
     {
       "position": "1",
       "positionText": "1",
-      "points": "427",
+      "points": "442",
       "wins": "10",
       "Driver": {
         "driverId": "antonelli",
@@ -23,13 +23,13 @@ export const standings2026 = {
           "nationality": "German"
         }
       ],
-      "podiums": "17"
+      "podiums": "18"
     },
     {
       "position": "2",
       "positionText": "2",
-      "points": "316",
-      "wins": "4",
+      "points": "341",
+      "wins": "5",
       "Driver": {
         "driverId": "max_verstappen",
         "permanentNumber": "3",
@@ -46,12 +46,12 @@ export const standings2026 = {
           "nationality": "Austrian"
         }
       ],
-      "podiums": "13"
+      "podiums": "14"
     },
     {
       "position": "3",
       "positionText": "3",
-      "points": "282",
+      "points": "294",
       "wins": "3",
       "Driver": {
         "driverId": "russell",
@@ -74,30 +74,7 @@ export const standings2026 = {
     {
       "position": "4",
       "positionText": "4",
-      "points": "275",
-      "wins": "1",
-      "Driver": {
-        "driverId": "hamilton",
-        "permanentNumber": "44",
-        "code": "HAM",
-        "givenName": "Lewis",
-        "familyName": "Hamilton",
-        "dateOfBirth": "1985-01-07",
-        "nationality": "British"
-      },
-      "Constructors": [
-        {
-          "constructorId": "ferrari",
-          "name": "Ferrari",
-          "nationality": "Italian"
-        }
-      ],
-      "podiums": "7"
-    },
-    {
-      "position": "5",
-      "positionText": "5",
-      "points": "274",
+      "points": "284",
       "wins": "3",
       "Driver": {
         "driverId": "norris",
@@ -118,9 +95,32 @@ export const standings2026 = {
       "podiums": "7"
     },
     {
+      "position": "5",
+      "positionText": "5",
+      "points": "283",
+      "wins": "1",
+      "Driver": {
+        "driverId": "hamilton",
+        "permanentNumber": "44",
+        "code": "HAM",
+        "givenName": "Lewis",
+        "familyName": "Hamilton",
+        "dateOfBirth": "1985-01-07",
+        "nationality": "British"
+      },
+      "Constructors": [
+        {
+          "constructorId": "ferrari",
+          "name": "Ferrari",
+          "nationality": "Italian"
+        }
+      ],
+      "podiums": "7"
+    },
+    {
       "position": "6",
       "positionText": "6",
-      "points": "256",
+      "points": "262",
       "wins": "1",
       "Driver": {
         "driverId": "leclerc",
@@ -143,7 +143,7 @@ export const standings2026 = {
     {
       "position": "7",
       "positionText": "7",
-      "points": "182",
+      "points": "200",
       "wins": "0",
       "Driver": {
         "driverId": "piastri",
@@ -161,12 +161,12 @@ export const standings2026 = {
           "nationality": "British"
         }
       ],
-      "podiums": "4"
+      "podiums": "5"
     },
     {
       "position": "8",
       "positionText": "8",
-      "points": "126",
+      "points": "130",
       "wins": "0",
       "Driver": {
         "driverId": "hadjar",
@@ -217,7 +217,7 @@ export const standings2026 = {
     {
       "position": "10",
       "positionText": "10",
-      "points": "52",
+      "points": "54",
       "wins": "0",
       "Driver": {
         "driverId": "gasly",
@@ -286,7 +286,7 @@ export const standings2026 = {
     {
       "position": "13",
       "positionText": "13",
-      "points": "23",
+      "points": "24",
       "wins": "0",
       "Driver": {
         "driverId": "bearman",
@@ -587,19 +587,19 @@ export const standings2026 = {
     {
       "position": "1",
       "positionText": "1",
-      "points": "709",
+      "points": "736",
       "wins": "13",
       "Constructor": {
         "constructorId": "mercedes",
         "name": "Mercedes",
         "nationality": "German"
       },
-      "podiums": "26"
+      "podiums": "27"
     },
     {
       "position": "2",
       "positionText": "2",
-      "points": "531",
+      "points": "545",
       "wins": "2",
       "Constructor": {
         "constructorId": "ferrari",
@@ -611,26 +611,26 @@ export const standings2026 = {
     {
       "position": "3",
       "positionText": "3",
-      "points": "456",
-      "wins": "4",
+      "points": "485",
+      "wins": "5",
       "Constructor": {
         "constructorId": "red_bull",
         "name": "Red Bull",
         "nationality": "Austrian"
       },
-      "podiums": "16"
+      "podiums": "17"
     },
     {
       "position": "4",
       "positionText": "4",
-      "points": "456",
+      "points": "484",
       "wins": "3",
       "Constructor": {
         "constructorId": "mclaren",
         "name": "McLaren",
         "nationality": "British"
       },
-      "podiums": "11"
+      "podiums": "12"
     },
     {
       "position": "5",
@@ -647,7 +647,7 @@ export const standings2026 = {
     {
       "position": "6",
       "positionText": "6",
-      "points": "87",
+      "points": "89",
       "wins": "0",
       "Constructor": {
         "constructorId": "alpine",
@@ -659,7 +659,7 @@ export const standings2026 = {
     {
       "position": "7",
       "positionText": "7",
-      "points": "31",
+      "points": "32",
       "wins": "0",
       "Constructor": {
         "constructorId": "haas",
