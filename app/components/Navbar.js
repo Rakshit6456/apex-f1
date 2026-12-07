@@ -16,7 +16,7 @@ export default function Navbar() {
     const handleScroll = () => {
       setScrolled(window.scrollY > 20);
     };
-    window.addEventListener('scroll', handleScroll);
+    window.addEventListener('scroll', handleScroll, { passive: true });
     return () => window.removeEventListener('scroll', handleScroll);
   }, []);
 
@@ -33,7 +33,7 @@ export default function Navbar() {
 
   return (
     <>
-      <nav className={`fixed top-0 w-full z-50 transition-all duration-300 px-6 md:px-12 ${scrolled ? 'bg-black/80 backdrop-blur-md py-4 border-b border-white/10' : 'py-6 bg-transparent'
+      <nav className={`fixed top-0 w-full z-50 transition-[background-color,padding] duration-300 px-6 md:px-12 ${scrolled ? 'bg-black/95 py-4 border-b border-white/10' : 'py-6 bg-transparent'
         }`}>
         <div className="container-custom flex items-center justify-between">
           <Link href="/" className="text-3xl font-extrabold tracking-tighter font-condensed italic flex items-center group">

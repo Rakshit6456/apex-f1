@@ -9,7 +9,7 @@ function ChampionCard({ champion: { entry, margin } }) {
     return (
         <Link
             href="/championship"
-            className="group relative lg:self-end max-w-full bg-black/60 backdrop-blur-xl rounded-xl px-5 xl:px-8 py-5 flex flex-wrap items-center justify-center gap-5 xl:gap-8 border border-[#F2C14E]/30 hover:border-[#F2C14E]/70 transition-colors shadow-2xl z-30"
+            className="group relative lg:self-end max-w-full bg-black/80 rounded-xl px-5 xl:px-8 py-5 flex flex-wrap items-center justify-center gap-5 xl:gap-8 border border-[#F2C14E]/30 hover:border-[#F2C14E]/70 transition-colors shadow-2xl z-30"
         >
             <div>
                 <span className="block text-[10px] uppercase text-[#F2C14E] font-bold tracking-[0.2em] font-condensed">{CURRENT_SEASON} World Champion</span>
@@ -34,7 +34,7 @@ function OpenerCard({ race, now }) {
     return (
         <Link
             href={`/calendar?season=${NEXT_SEASON}`}
-            className="relative lg:self-end max-w-full mt-3 flex items-center gap-4 rounded-xl border border-white/10 bg-black/60 px-5 py-3 backdrop-blur-xl transition-colors hover:border-[#FF1801]/60 z-30"
+            className="relative lg:self-end max-w-full mt-3 flex items-center gap-4 rounded-xl border border-white/10 bg-black/80 px-5 py-3 transition-colors hover:border-[#FF1801]/60 z-30"
         >
             <span className="text-2xl md:text-3xl font-extrabold text-white font-condensed tabular-nums">{days}</span>
             <span>
@@ -112,7 +112,7 @@ export default function Hero({ nextRace, champion, opener, serverNow }) {
 
                     {/* Countdown Timer - Repositioned for mobile */}
                     {nextRace && (
-                        <div className="relative lg:self-end max-w-full bg-black/60 backdrop-blur-xl rounded-xl px-5 xl:px-10 py-5 flex items-center justify-center gap-5 xl:gap-8 border border-white/5 shadow-2xl z-30">
+                        <div className="relative lg:self-end max-w-full bg-black/80 rounded-xl px-5 xl:px-10 py-5 flex items-center justify-center gap-5 xl:gap-8 border border-white/5 shadow-2xl z-30">
                             <div className="text-center">
                                 <span className="block text-2xl md:text-4xl font-extrabold text-white font-condensed tracking-tighter">{timeLeft.days}</span>
                                 <span className="text-[10px] uppercase text-[#FF1801] font-bold tracking-[0.2em] font-condensed">Days</span>
@@ -140,13 +140,12 @@ export default function Hero({ nextRace, champion, opener, serverNow }) {
                     {/* Car Container - Responsive scaling */}
                     <div className="relative w-full h-48 md:h-64 lg:h-80 mt-12 scale-100 md:scale-110 xl:scale-125 translate-y-4 z-10">
 
-                        {/* Shadow Layers */}
-                        <div className="absolute bottom-6 left-1/2 -translate-x-1/2 w-[85%] h-12 md:h-16 bg-black/60 blur-3xl rounded-[100%] z-0"></div>
-                        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 w-[75%] h-6 md:h-8 bg-black/80 blur-xl rounded-[100%] z-0"></div>
-                        <div className="absolute bottom-11 left-1/2 -translate-x-1/2 w-[65%] h-2 md:h-3 bg-black/100 blur-[3px] rounded-[100%] z-0 opacity-90"></div>
+                        {/* Shadows are gradients, not blur filters, which make Chrome stutter on scroll */}
+                        <div className="absolute bottom-0 left-1/2 -translate-x-1/2 w-full h-24 md:h-28 bg-[radial-gradient(closest-side,rgb(0_0_0/0.8),transparent)] z-0"></div>
+                        <div className="absolute bottom-8 left-1/2 -translate-x-1/2 w-[75%] h-6 md:h-8 bg-[radial-gradient(closest-side,rgb(0_0_0),transparent)] z-0"></div>
 
                         {/* Reflection */}
-                        <div className="absolute -bottom-4 md:-bottom-6 left-1/2 -translate-x-1/2 w-full h-24 md:h-32 scale-y-[-0.6] opacity-[0.08] blur-[4px] pointer-events-none z-0">
+                        <div className="absolute -bottom-4 md:-bottom-6 left-1/2 -translate-x-1/2 w-full h-24 md:h-32 scale-y-[-0.6] opacity-[0.06] pointer-events-none z-0">
                             <Image
                                 src="/images/car2.png"
                                 alt=""

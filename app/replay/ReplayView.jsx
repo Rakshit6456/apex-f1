@@ -69,7 +69,7 @@ export default function ReplayView({ replay }) {
     return (
         <div className="space-y-3">
             {/* Controls stay within reach while scrolling through the views */}
-            <div className="sticky top-[72px] z-30 rounded-lg border border-white/10 bg-[#111]/95 backdrop-blur-md p-2 md:p-3">
+            <div className="sticky top-[72px] z-30 rounded-lg border border-white/10 bg-[#111]/95 p-2 md:p-3">
                 <div className="flex flex-wrap items-center gap-1 sm:gap-1.5 md:gap-2">
                     <button type="button" className={CONTROL} onClick={() => jump(0)} disabled={clock === 0} aria-label="Back to the grid"><RotateCcw size={16} /></button>
                     <button type="button" className={CONTROL} onClick={() => jump(Math.ceil(clock) - 1)} disabled={clock === 0} aria-label="Previous lap"><SkipBack size={16} /></button>
