@@ -5,7 +5,30 @@ import { useState, useEffect } from 'react';
 import { getRaceStart } from '../utils/race';
 import { CURRENT_SEASON } from '../lib/season';
 
-export default function Hero({ nextRace, serverNow }) {
+function ChampionCard({ champion: { entry, margin } }) {
+    return (
+        <Link
+            href="/championship"
+            className="group relative lg:self-end max-w-full bg-black/60 backdrop-blur-xl rounded-xl px-5 xl:px-8 py-5 flex flex-wrap items-center justify-center gap-5 xl:gap-8 border border-[#F2C14E]/30 hover:border-[#F2C14E]/70 transition-colors shadow-2xl z-30"
+        >
+            <div>
+                <span className="block text-[10px] uppercase text-[#F2C14E] font-bold tracking-[0.2em] font-condensed">{CURRENT_SEASON} World Champion</span>
+                <span className="block text-2xl md:text-4xl font-extrabold italic uppercase text-white font-condensed leading-none mt-1">{entry.Driver.givenName.split(' ').at(-1)} {entry.Driver.familyName}</span>
+                <span className="block text-[10px] md:text-xs text-gray-400 uppercase tracking-widest mt-1">{entry.Constructors?.at(-1)?.name}</span>
+            </div>
+            <dl className="flex gap-5 text-center sm:pl-5 xl:pl-8 sm:border-l border-white/10">
+                {[['Points', entry.points], ['Wins', entry.wins], ['Margin', margin === null ? '–' : `+${margin}`]].map(([label, value]) => (
+                    <div key={label} className="flex flex-col-reverse">
+                        <dt className="text-[10px] uppercase text-[#FF1801] font-bold tracking-[0.2em] font-condensed">{label}</dt>
+                        <dd className="text-2xl md:text-3xl font-extrabold text-white font-condensed tabular-nums">{value}</dd>
+                    </div>
+                ))}
+            </dl>
+        </Link>
+    );
+}
+
+export default function Hero({ nextRace, champion, serverNow }) {
     // Starting from the server's clock keeps the first browser render identical.
     const [now, setNow] = useState(serverNow);
 
@@ -64,6 +87,8 @@ export default function Hero({ nextRace, serverNow }) {
 
                 {/* Right Content - Car & Timer */}
                 <div className="relative flex flex-col justify-center items-center min-h-[320px]">
+
+                    {!nextRace && champion && <ChampionCard champion={champion} />}
 
                     {/* Countdown Timer - Repositioned for mobile */}
                     {nextRace && (

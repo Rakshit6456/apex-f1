@@ -10,6 +10,7 @@ import { ErrorPanel, SnapshotNotice, Spinner } from './components/DataStates';
 import { getSchedule, getStandings, getRecentRaces } from './lib/data';
 import { getSafetyCarCounts } from './lib/openf1';
 import { getDriverPhotos } from './lib/driverPhotos';
+import { crownedChampion } from './lib/championship';
 import { CURRENT_SEASON } from './lib/season';
 import { hasRaceFinished } from './utils/race';
 
@@ -17,7 +18,11 @@ async function NextRaceHero() {
   const { data: schedule } = await getSchedule(CURRENT_SEASON);
   const now = new Date();
   const nextRace = schedule.find(race => !hasRaceFinished(race, now)) || null;
-  return <Hero nextRace={nextRace} serverNow={now.getTime()} />;
+  // With no race left to count down to, the hero names the champion instead.
+  const champion = nextRace
+    ? null
+    : crownedChampion(schedule, (await getStandings(CURRENT_SEASON, 'drivers')).data, now);
+  return <Hero nextRace={nextRace} champion={champion} serverNow={now.getTime()} />;
 }
 
 async function StandingsSection() {

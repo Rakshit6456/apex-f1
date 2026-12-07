@@ -152,7 +152,7 @@ export default function Features() {
             <div className="container mx-auto">
                 <SectionHeader id="features-title" eyebrow="Inside Apex" title="New on the" accent="Pit Wall">
                     <p className="max-w-md text-base leading-relaxed text-gray-400">
-                        Replay a Grand Prix lap by lap, work out who can still take the title, and look back at every championship since {FIRST_SEASON}.
+                        Replay a Grand Prix lap by lap, follow the fight for the title, and look back at every championship since {FIRST_SEASON}.
                     </p>
                 </SectionHeader>
 
@@ -167,9 +167,9 @@ export default function Features() {
                     </Feature>
                     <Feature
                         title="Title Race"
-                        description="See how the points built up through a season, then predict the remaining races and watch the standings move."
+                        description="See how the points built up through a season, and test what-ifs while races are still to run."
                         href="/championship"
-                        action="Run the numbers"
+                        action="See the title race"
                     >
                         <Suspense><TitlePreview /></Suspense>
                     </Feature>

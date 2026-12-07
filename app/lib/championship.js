@@ -1,4 +1,6 @@
 // Pure championship maths, shared by the server page and the calculator in the browser.
+// The extension lets the tests load this file in plain Node.
+import { hasRaceFinished } from '../utils/race.js';
 
 export const POINTS = {
     race: [25, 18, 15, 12, 10, 8, 6, 4, 2, 1],
@@ -153,4 +155,28 @@ export function outlook(entries, events, kind) {
         const status = worst === 1 ? 'champion' : best === 1 ? 'contender' : 'out';
         return [entry.id, { maxPoints: ceilings[i].points, best, worst, status }];
     }));
+}
+
+// The drivers' or constructors' champion, or null until the last race has been run
+// and the official standings include it. standings: { round, entries }
+export function crownedChampion(schedule, standings, now = new Date()) {
+    const last = schedule.at(-1);
+    if (!last || !hasRaceFinished(last, now) || Number(standings.round) !== Number(last.round)) return null;
+
+    const [first, second] = standings.entries;
+    if (!first) return null;
+    return { entry: first, margin: second ? roundPoints(first.points - second.points) : null };
+}
+
+// The first round after which nobody could still catch the champion on points.
+export function clinchRound(season, schedule, kind) {
+    const [champion, ...others] = season[kind];
+    if (!champion) return null;
+
+    return season.rounds.find(({ round }, index) => {
+        const left = schedule
+            .filter(race => Number(race.round) > round)
+            .reduce((sum, race) => sum + maxPoints('race', kind) + (race.Sprint ? maxPoints('sprint', kind) : 0), 0);
+        return others.every(other => champion.history[index] > other.history[index] + left);
+    }) || null;
 }

@@ -1,36 +1,65 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://github.com/vercel/next.js/tree/canary/packages/create-next-app).
+# Apex F1
 
-## Getting Started
+Your pit wall, anywhere: a Formula 1 dashboard built with Next.js.
 
-First, run the development server:
+## What's inside
+
+| Page | What it shows |
+| --- | --- |
+| Home | Next race countdown (or the champion), season highlights, standings and recent results |
+| Calendar | Every round, with session times in your time zone and circuit history |
+| Results | Race classifications from 2005 onwards |
+| Standings | Driver and constructor tables by season |
+| Title Race | Points progression, plus a title calculator during the season and a recap after it |
+| Replay | Lap-by-lap race replay with pit stops, safety cars and tyres |
+| Head-to-Head | Two drivers compared across a season |
+| News | Formula 1 headlines from BBC Sport |
+
+## Running it
+
+Use Node 22.12 or newer.
+
+```bash
+npm install
+```
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then open http://localhost:3000.
 
-You can start editing the page by modifying `app/page.js`. The page auto-updates as you edit the file.
+## Commands
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Command | What it does |
+| --- | --- |
+| `npm run build` | Production build |
+| `npm run lint` | Lint the code |
+| `npm test` | Test the championship calculations |
+| `npm run sync:f1` | Refresh the saved schedule, results and standings in `app/data` |
+| `npm run sync:replay` | Fetch replays for races not saved yet |
 
-## Learn More
+## Data
 
-To learn more about Next.js, take a look at the following resources:
+- Results and standings come from the [Jolpi (Ergast) API](https://api.jolpi.ca/ergast/f1). If it fails, the current season falls back to the saved copy in `app/data`.
+- Practice times, safety cars, driver photos and replay details come from [OpenF1](https://openf1.org).
+- Season highlights are written by hand in `app/data/highlights2026.js`. Their photos belong to Formula1.com.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Settings
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+All optional.
 
-## Deploy on Vercel
+| Variable | Use |
+| --- | --- |
+| `NEXT_PUBLIC_SITE_URL` | Your domain, for link previews and the sitemap. Vercel's production URL is used if unset. |
+| `ERGAST_BASE_URL`, `OPENF1_BASE_URL`, `NEWS_FEED_URL` | Point at a different data source |
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+## Starting a new season
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Change `CURRENT_SEASON` in `app/lib/season.js`.
+2. Change `YEAR` in `scripts/syncResults.js` and `scripts/syncReplays.js`, and the file names `syncResults.js` writes.
+3. Update the `2026` data imports in `app/lib/data.js`.
+4. Replace or hide the season highlights.
+5. Run both sync commands.
+
+This is an unofficial fan project and is not associated with Formula 1.
