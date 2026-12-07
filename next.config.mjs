@@ -2,7 +2,7 @@
 const nextConfig = {
   images: {
     remotePatterns: [
-      // News thumbnails. The highlights gallery loads its images directly.
+      // News thumbnails.
       { protocol: 'https', hostname: 'ichef.bbci.co.uk' },
       { protocol: 'https', hostname: 'news.files.bbci.co.uk' },
     ],

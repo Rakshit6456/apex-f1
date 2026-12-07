@@ -134,20 +134,6 @@ body {
   background: #FF1801;
 }
 
-@keyframes shiny-text {
-  0% {
-    background-position: 200% 0;
-  }
-
-  100% {
-    background-position: -200% 0;
-  }
-}
-
-.animate-shiny-text {
-  animation: shiny-text linear infinite;
-}
-
 /* Page Unification Utilities */
 .container-custom {
   width: 100%;
