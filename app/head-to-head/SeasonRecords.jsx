@@ -23,7 +23,7 @@ function RecordCard({ title, record, drivers, notes }) {
 
     return (
         <div className="bg-[#1A1A1A] border border-white/10 p-4 md:p-5">
-            <h2 className="font-mono text-[10px] tracking-[0.3em] uppercase text-gray-500 text-center">{title}</h2>
+            <h2 className="font-mono text-xs tracking-wider uppercase text-gray-500 text-center">{title}</h2>
             {record.counted ? (
                 <>
                     <div className="mt-2 flex items-end justify-between gap-3 font-condensed font-black uppercase">
@@ -43,7 +43,7 @@ function RecordCard({ title, record, drivers, notes }) {
             ) : (
                 <p className="mt-3 text-center text-sm text-gray-500">No race weekends where the two can be compared.</p>
             )}
-            <p className="mt-3 text-center text-[11px] text-gray-500">{notes.filter(Boolean).join(' ')}</p>
+            <p className="mt-3 text-center text-xs text-gray-500">{notes.filter(Boolean).join(' ')}</p>
         </div>
     );
 }
@@ -112,9 +112,9 @@ export async function PointsByRound({ season, drivers, qualifying, officialPoint
 
     return (
         <div className="mt-6 bg-[#111] border border-white/10 p-3 md:p-5">
-            <h2 className="font-mono text-[10px] tracking-[0.3em] uppercase text-gray-500 mb-3">Points round by round</h2>
+            <h2 className="font-mono text-xs tracking-wider uppercase text-gray-500 mb-3">Points round by round</h2>
             <PairChart key={ids.join('-')} rounds={rounds} drivers={series} />
-            <p className="mt-3 text-[11px] text-gray-500">
+            <p className="mt-3 text-xs text-gray-500">
                 Totals include sprint points. Hover or tap a round to see points scored, Grand Prix finish and qualifying position (Q).
                 {adjusted && ' Some totals differ from the official standings because of penalties or other adjustments.'}
             </p>

@@ -35,16 +35,16 @@ export function FeaturedCard({ article }) {
                     {/* Content */}
                     <div className="p-8 md:p-12 md:w-1/2 flex flex-col justify-center">
                         <div className="flex items-center space-x-3 mb-5">
-                            <span className="text-[10px] uppercase tracking-widest text-[#FF1801] font-bold font-condensed border border-[#FF1801]/30 px-2 py-1 rounded-sm bg-[#FF1801]/10">
-                                Featured
+                            <span className="text-xs uppercase tracking-widest text-[#FF1801] font-bold font-condensed border border-[#FF1801]/30 px-2 py-1 rounded-sm bg-[#FF1801]/10">
+                                {article.source}
                             </span>
-                            <span className="text-[10px] uppercase tracking-widest text-gray-500 font-condensed flex items-center gap-1.5">
+                            <span className="text-xs uppercase tracking-widest text-gray-500 font-condensed flex items-center gap-1.5">
                                 <Clock size={10} />
                                 {article.age}
                             </span>
                         </div>
 
-                        <h2 className="text-2xl md:text-3xl font-black text-white uppercase font-condensed tracking-tight leading-tight mb-5 group-hover:text-[#FF1801] transition-colors duration-300">
+                        <h2 className="text-2xl md:text-3xl font-bold text-white font-condensed tracking-tight leading-tight mb-5 group-hover:text-[#FF1801] transition-colors duration-300">
                             {article.title}
                         </h2>
 
@@ -94,7 +94,7 @@ export function NewsCard({ article }) {
                 <div className="p-6 flex flex-col flex-1">
                     <div className="flex items-center space-x-2 mb-3">
                         <span className="text-xs uppercase tracking-widest text-[#FF1801] font-bold font-condensed">
-                            {article.category || 'Formula 1'}
+                            {article.source}
                         </span>
                         <span className="text-white/20">·</span>
                         <span className="text-xs uppercase tracking-widest text-gray-400 font-condensed flex items-center gap-1.5">
@@ -103,7 +103,7 @@ export function NewsCard({ article }) {
                         </span>
                     </div>
 
-                    <h3 className="text-lg font-semibold text-white uppercase font-condensed tracking-tight leading-snug mb-3 group-hover:text-[#FF1801] transition-colors duration-300 line-clamp-3 flex-1">
+                    <h3 className="text-lg font-semibold text-white font-condensed tracking-tight leading-snug mb-3 group-hover:text-[#FF1801] transition-colors duration-300 line-clamp-3 flex-1">
                         {article.title}
                     </h3>
 

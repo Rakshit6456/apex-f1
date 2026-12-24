@@ -62,7 +62,7 @@ export default function Navbar() {
 
           <div className="flex items-center space-x-6">
             <div className="hidden sm:block lg:hidden 2xl:block">
-              <span className="border border-[#FF1801]/30 text-white px-4 py-1.5 rounded-sm text-[10px] font-bold uppercase font-condensed tracking-[0.2em] bg-[#FF1801]/10">
+              <span className="border border-[#FF1801]/30 text-white px-4 py-1.5 rounded-sm text-xs font-bold uppercase font-condensed tracking-wider bg-[#FF1801]/10">
                 2026 SEASON
               </span>
             </div>
@@ -109,7 +109,7 @@ export default function Navbar() {
                 href={link.href}
                 onClick={() => setIsOpen(false)}
                 className={`flex items-center justify-between group ${isActive ? 'text-[#FF1801]' : 'text-gray-300 hover:text-white'
-                  } text-2xl font-bold font-condensed uppercase tracking-wider transition-colors`}
+                  } text-2xl font-bold font-condensed tracking-wider transition-colors`}
               >
                 {link.name}
                 <ChevronRight size={20} className={`text-[#FF1801] transition-transform duration-300 ${isActive ? 'translate-x-0' : '-translate-x-4 opacity-0 group-hover:translate-x-0 group-hover:opacity-100'

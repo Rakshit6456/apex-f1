@@ -99,7 +99,7 @@ export default function DriverPicker({ season, drivers, selected, details = [] }
                 <div className="modal-overlay" onClick={() => setSlot(null)}>
                     <div className="modal" role="dialog" aria-modal="true" aria-label="Select driver" onClick={e => e.stopPropagation()}>
                         <div className="modal-header">
-                            <h2 className="modal-title">SELECT <span>DRIVER</span></h2>
+                            <h2 className="modal-title">Select driver</h2>
                             <button type="button" className="modal-close" aria-label="Close" onClick={() => setSlot(null)}>×</button>
                         </div>
                         <div className="modal-search">

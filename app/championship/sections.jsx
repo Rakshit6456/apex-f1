@@ -82,11 +82,11 @@ function Verdict({ label, entries, limits }) {
 
     return (
         <div className="rounded-lg border border-white/10 bg-[#111] p-5">
-            <div className="text-[10px] font-bold uppercase tracking-[0.3em] text-gray-500">{label}</div>
-            <div className="mt-2 text-2xl font-black uppercase italic font-condensed">
+            <div className="text-xs font-bold uppercase tracking-wider text-gray-500">{label}</div>
+            <div className="mt-2 text-2xl font-bold font-condensed">
                 {decided
                     ? <>{leader.shortName} <span className="text-[#FFCC00]">is champion</span></>
-                    : <>{contenders.length} <span className="text-[#FF1801]">still in the fight</span></>}
+                    : <>{contenders.length} still in the fight</>}
             </div>
             <p className="mt-2 text-sm text-gray-400">
                 {decided
@@ -99,20 +99,20 @@ function Verdict({ label, entries, limits }) {
     );
 }
 
-export function SectionTitle({ children, accent }) {
+export function SectionTitle({ children }) {
     return (
-        <h2 className="text-2xl md:text-3xl font-black uppercase italic font-condensed">
-            {children} <span className="text-[#FF1801]">{accent}</span>
+        <h2 className="text-2xl md:text-3xl font-bold font-condensed">
+            {children}
         </h2>
     );
 }
 
 // The heading depends on whether the season is over, so it renders with the content.
-function Titled({ title = `${CURRENT_SEASON} Title`, accent = 'Calculator', children }) {
+function Titled({ title = `${CURRENT_SEASON} title calculator`, children }) {
     return (
         <>
             <div className="px-3 md:px-12 mb-4">
-                <SectionTitle accent={accent}>{title}</SectionTitle>
+                <SectionTitle>{title}</SectionTitle>
             </div>
             {children}
         </>
@@ -125,8 +125,8 @@ function ChampionPanel({ label, entries, sealed }) {
 
     return (
         <div className="rounded-lg border border-[#F2C14E]/30 bg-gradient-to-br from-[#F2C14E]/10 to-[#111] p-5">
-            <div className="text-[10px] font-bold uppercase tracking-[0.3em] text-[#F2C14E]">{label}</div>
-            <div className="mt-2 text-3xl font-black uppercase italic font-condensed">{champion.name}</div>
+            <div className="text-xs font-bold uppercase tracking-wider text-[#F2C14E]">{label}</div>
+            <div className="mt-2 text-3xl font-bold font-condensed">{champion.name}</div>
             <p className="mt-2 text-sm text-gray-300">
                 {champion.points} points and {wins} {wins === 1 ? 'win' : 'wins'}
                 {runnerUp && `, ${Number((champion.points - runnerUp.points).toFixed(1))} clear of ${runnerUp.shortName}`}.
@@ -150,7 +150,7 @@ function SeasonRecap({ season, schedule, drivers, constructors }) {
             </div>
 
             <div className="rounded-lg border border-white/10 bg-[#111] p-5">
-                <h3 className="text-xl font-black uppercase italic font-condensed">Grand Prix winners</h3>
+                <h3 className="text-xl font-bold font-condensed">Grand Prix winners</h3>
                 <ul className="mt-4 space-y-3">
                     {winners.map(driver => (
                         <li key={driver.id} className="flex items-center gap-3">
@@ -162,7 +162,7 @@ function SeasonRecap({ season, schedule, drivers, constructors }) {
                         </li>
                     ))}
                 </ul>
-                <Link href="/standings" className="mt-5 inline-block text-xs font-bold uppercase tracking-[0.2em] text-white hover:text-[#FF1801]">Final standings →</Link>
+                <Link href="/standings" className="mt-5 inline-block text-xs font-bold uppercase tracking-wider text-white hover:text-[#FF1801]">Final standings →</Link>
             </div>
         </div>
     );
@@ -198,7 +198,7 @@ export async function CalculatorSection() {
 
     if (events.length === 0) {
         return (
-            <Titled title={`${CURRENT_SEASON} Season`} accent="Recap">
+            <Titled title={`${CURRENT_SEASON} season recap`}>
                 {notice}
                 <SeasonRecap season={season} schedule={schedule.data} drivers={drivers} constructors={constructors} />
             </Titled>

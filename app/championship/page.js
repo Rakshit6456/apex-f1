@@ -15,16 +15,13 @@ export default async function ChampionshipPage({ searchParams }) {
         <main className="min-h-screen bg-[#0A0A0A] text-white selection:bg-[#FF1801] selection:text-white pb-20">
             <PageWrapper>
                 <PageHeader
-                    title="Title"
-                    subtitle="Race"
-                    eyebrow={`${CURRENT_SEASON} Championship`}
-                    watermark="P1"
+                    title="Title race"
                     description="Follow how the points built up through a season, and see where the championship stands."
                 />
 
                 <section className="py-5" aria-label="Championship progression">
                     <div className="flex flex-wrap items-end justify-between gap-4 px-3 md:px-12 mb-3">
-                        <SectionTitle accent="Progression">Points</SectionTitle>
+                        <SectionTitle>Points progression</SectionTitle>
                         <SeasonSelect path="/championship" season={season} />
                     </div>
                     <Suspense key={season} fallback={<Spinner label="Loading chart" />}>

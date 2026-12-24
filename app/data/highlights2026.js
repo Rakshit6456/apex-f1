@@ -5,6 +5,12 @@ const IMAGES = 'https://media.formula1.com/image/upload';
 export const highlightImage = ({ crop, path }, width) =>
   `${IMAGES}/${crop ? `${crop}/` : ''}c_lfill,w_${width}/q_auto/v1740000001/${path}`;
 
+// Shown in the hero once the season is over.
+export const championPhoto2026 = {
+  driverId: 'antonelli', alt: 'Kimi Antonelli lifts the winner’s trophy on the podium at Monza',
+  crop: 't_16by9Centre', path: 'trackside-images/2026/F1_Grand_Prix_of_Italy/2293816491.webp',
+};
+
 export const highlights2026 = [
   {
     round: 1, place: 'Australia', title: 'A New Era Roars',

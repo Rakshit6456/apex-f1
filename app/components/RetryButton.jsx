@@ -13,7 +13,7 @@ export default function RetryButton({ className = '' }) {
             type="button"
             disabled={pending}
             onClick={() => startTransition(() => router.refresh())}
-            className={`inline-flex items-center gap-2 border border-white/20 rounded-sm px-4 py-2 text-xs font-bold uppercase tracking-[0.2em] font-condensed text-white hover:bg-white/10 disabled:opacity-50 cursor-pointer ${className}`}
+            className={`inline-flex items-center gap-2 border border-white/20 rounded-sm px-4 py-2 text-xs font-bold uppercase tracking-wider font-condensed text-white hover:bg-white/10 disabled:opacity-50 cursor-pointer ${className}`}
         >
             <RotateCw size={12} className={pending ? 'animate-spin' : ''} />
             {pending ? 'Retrying' : 'Try again'}

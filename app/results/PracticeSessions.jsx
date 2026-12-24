@@ -15,7 +15,7 @@ export default async function PracticeSessions({ season, race }) {
     return (
         <section className="results-section">
             <div className="section-header">
-                <h2 className="section-title">PRACTICE <span>SESSIONS</span></h2>
+                <h2 className="section-title">Practice sessions</h2>
             </div>
             <div className="practice-grid fade-up">
                 {sessions.map(session => (

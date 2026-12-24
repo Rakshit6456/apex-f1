@@ -28,7 +28,7 @@ export const metadata = {
   openGraph: { siteName: "Apex F1", type: "website" },
   twitter: { card: "summary_large_image" },
   title: {
-    default: "Apex F1 | Your Pit Wall Anywhere",
+    default: "Apex F1 | Formula 1 standings, results and race replays",
     template: "%s | Apex F1",
   },
   description: "Formula 1 standings, race results, championship charts and driver comparisons.",

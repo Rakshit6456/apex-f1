@@ -25,10 +25,7 @@ export default async function HeadToHeadPage({ searchParams }) {
         <main className="head-to-head">
             <PageWrapper>
                 <PageHeader
-                    title="Head to"
-                    subtitle="Head"
-                    eyebrow="Driver Comparison Tool"
-                    watermark="VS"
+                    title="Head-to-head"
                     description="Compare two drivers across a season: who qualified and finished ahead, points round by round, wins, podiums and poles."
                 >
                     <SeasonSelect path="/head-to-head" season={season} />

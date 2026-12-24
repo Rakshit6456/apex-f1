@@ -14,8 +14,8 @@ function StandingsCard({ title, round, rows, href, action }) {
     return (
         <article className="flex flex-col rounded-sm border border-white/10 bg-[#161616]">
             <header className="flex items-baseline justify-between gap-3 border-b border-white/10 px-4 py-4 sm:px-6">
-                <h3 className="font-condensed text-2xl font-extrabold uppercase italic text-white">{title}</h3>
-                {round && <span className="text-xs font-semibold uppercase tracking-[0.15em] text-gray-500">After round {round}</span>}
+                <h3 className="font-condensed text-2xl font-extrabold text-white">{title}</h3>
+                {round && <span className="text-xs font-semibold uppercase tracking-wider text-gray-500">After round {round}</span>}
             </header>
 
             <ol className="flex-1 divide-y divide-white/5">
@@ -25,11 +25,11 @@ function StandingsCard({ title, round, rows, href, action }) {
 
                     return (
                         <li key={row.id} className={`flex items-center gap-3 px-4 py-4 sm:gap-4 sm:px-6 ${index === 0 ? 'bg-gradient-to-r from-[#F2C14E]/10 to-transparent' : ''}`}>
-                            <span className="w-6 shrink-0 text-center font-condensed text-3xl font-extrabold italic tabular-nums text-gray-500" style={{ color }}>{row.position}</span>
+                            <span className="w-6 shrink-0 text-center font-condensed text-3xl font-extrabold tabular-nums text-gray-500" style={{ color }}>{row.position}</span>
                             <span aria-hidden="true" className="h-10 w-[3px] shrink-0 rounded-full" style={{ background: row.teamColor }} />
                             {row.image}
                             <div className="min-w-0 flex-1">
-                                <div className="font-condensed text-lg font-bold uppercase leading-tight tracking-wide text-white sm:text-xl">{row.name}</div>
+                                <div className="font-condensed text-lg font-bold leading-tight tracking-wide text-white sm:text-xl">{row.name}</div>
                                 <div className="mt-0.5 text-sm text-gray-400">{row.detail}</div>
                             </div>
                             <div className="shrink-0 text-right">
@@ -44,7 +44,7 @@ function StandingsCard({ title, round, rows, href, action }) {
                 })}
             </ol>
 
-            <Link href={href} className="group flex items-center justify-between border-t border-white/10 px-4 py-4 text-sm font-bold uppercase tracking-[0.15em] text-white transition-colors hover:bg-white/5 hover:text-[#FF1801] sm:px-6">
+            <Link href={href} className="group flex items-center justify-between border-t border-white/10 px-4 py-4 text-base font-semibold text-white transition-colors hover:bg-white/5 hover:text-[#FF1801] sm:px-6">
                 {action}
                 <ArrowRight size={16} aria-hidden="true" className="transition-transform group-hover:translate-x-1" />
             </Link>
@@ -87,11 +87,7 @@ export default function Standings({ drivers, constructors, photos }) {
     return (
         <section aria-labelledby="standings-title" className="border-t border-white/5 bg-[#0F0F0F] px-6 py-12 md:px-8 md:py-20">
             <div className="container mx-auto">
-                <SectionHeader id="standings-title" eyebrow={`${CURRENT_SEASON} World Championship`} title="Standings" accent="Snapshot">
-                    <p className="max-w-md text-base leading-relaxed text-gray-400">
-                        The top five in both championships, with each gap to the leader.
-                    </p>
-                </SectionHeader>
+                <SectionHeader id="standings-title" title={`${CURRENT_SEASON} standings`} />
 
                 <div className="grid grid-cols-1 gap-4 lg:grid-cols-2 lg:gap-6">
                     <StandingsCard title="Drivers" round={drivers.round} rows={driverRows} href="/standings" action="Full driver standings" />

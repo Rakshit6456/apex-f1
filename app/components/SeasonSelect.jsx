@@ -17,7 +17,7 @@ export default function SeasonSelect({ path, season, params }) {
 
     return (
         <div className="inline-flex flex-wrap items-center gap-3">
-            <span id={labelId} className="text-[10px] font-bold uppercase tracking-[0.3em] text-gray-500">Season</span>
+            <span id={labelId} className="text-xs font-bold uppercase tracking-wider text-gray-500">Season</span>
             <Select
                 aria-labelledby={labelId}
                 value={shown}

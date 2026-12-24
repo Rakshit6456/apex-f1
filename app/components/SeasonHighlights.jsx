@@ -41,7 +41,7 @@ export default function SeasonHighlights() {
     return (
         <section aria-labelledby="highlights-title" className="flex h-[calc(100svh-4.5rem)] max-h-[860px] min-h-[480px] scroll-mt-[4.5rem] flex-col border-t border-white/5 bg-[#0A0A0A] px-6 py-5 md:px-8">
             <div className="container mx-auto flex min-h-0 flex-1 flex-col" onKeyDown={onKeyDown}>
-                <SectionHeader id="highlights-title" eyebrow="2026 In Review" title="Season" accent="Highlights" compact>
+                <SectionHeader id="highlights-title" title="Season highlights">
                     <div className="flex items-center gap-2 md:gap-4">
                         <p className="hidden font-condensed text-lg sm:block font-bold tabular-nums text-gray-500">
                             <span className="text-3xl text-white">{String(active + 1).padStart(2, '0')}</span> / {total}
@@ -78,8 +78,8 @@ export default function SeasonHighlights() {
                     <div aria-hidden="true" className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent" />
 
                     <div key={moment.round} aria-live="polite" className="page-transition absolute inset-x-0 bottom-0 p-5 md:p-8">
-                        <p className="mb-3 flex items-center gap-3 font-condensed text-sm font-bold uppercase tracking-[0.25em] text-white">
-                            <span className="-skew-x-12 bg-[#FF1801] px-3 py-1">Round {moment.round}</span>
+                        <p className="mb-3 flex items-center gap-3 font-condensed text-sm font-bold uppercase tracking-wider text-white">
+                            <span className="rounded-sm bg-[#FF1801] px-2.5 py-1">Round {moment.round}</span>
                             {moment.place}
                         </p>
                         <h3 className={`${display.className} max-w-4xl text-balance text-4xl uppercase leading-[0.88] text-white sm:text-5xl lg:text-7xl`}>
@@ -108,8 +108,8 @@ export default function SeasonHighlights() {
                                         className={`object-cover transition-opacity ${index === active ? 'opacity-100' : 'opacity-40 group-hover:opacity-80'}`}
                                     />
                                 </span>
-                                <span className={`mt-1.5 block truncate font-condensed text-xs font-bold uppercase tracking-[0.1em] ${index === active ? 'text-white' : 'text-gray-500'}`}>
-                                    <span className="text-[#FF1801]">R{item.round}</span> {item.place}
+                                <span className={`mt-1.5 block truncate font-condensed text-xs font-bold uppercase tracking-wider ${index === active ? 'text-white' : 'text-gray-500'}`}>
+                                    R{item.round} {item.place}
                                 </span>
                             </button>
                         </li>

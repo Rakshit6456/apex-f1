@@ -46,7 +46,7 @@ export function ConstructorLogo({ teamName, logo }) {
     }
 
     return (
-        <div aria-hidden="true" className={`${SIZE} bg-white/5 border border-white/10 flex items-center justify-center text-[10px] font-bold font-condensed text-gray-400`}>
+        <div aria-hidden="true" className={`${SIZE} bg-white/5 border border-white/10 flex items-center justify-center text-xs font-bold font-condensed text-gray-400`}>
             {(teamName || '?').slice(0, 3).toUpperCase()}
         </div>
     );

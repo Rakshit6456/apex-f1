@@ -31,7 +31,7 @@ const summarize = (race, safetyCars) => {
     };
 };
 
-const LABEL = 'text-xs font-semibold uppercase tracking-[0.15em] text-gray-500';
+const LABEL = 'text-xs font-semibold uppercase tracking-wider text-gray-500';
 
 function Stat({ label, value }) {
     return (
@@ -52,9 +52,9 @@ function RaceCard({ race, isLatest }) {
             <header className="px-5 pt-5 pb-4 sm:px-6">
                 <div className="flex items-center justify-between gap-3">
                     <span className={LABEL}>Round {race.round} · {race.country}</span>
-                    {isLatest && <span className="rounded-sm bg-[#FF1801] px-2 py-0.5 text-[11px] font-bold uppercase tracking-[0.15em] text-white">Latest</span>}
+                    {isLatest && <span className="rounded-sm bg-[#FF1801] px-2 py-0.5 text-xs font-bold uppercase tracking-wider text-white">Latest</span>}
                 </div>
-                <h3 className="mt-3 font-condensed text-3xl font-extrabold uppercase italic leading-none text-white">{race.raceName}</h3>
+                <h3 className="mt-3 font-condensed text-3xl font-extrabold leading-none text-white">{race.raceName}</h3>
                 <p className="mt-2 text-sm text-gray-400">{race.circuitName}</p>
                 <p className="mt-0.5 text-sm text-gray-500">{dateLabel}</p>
             </header>
@@ -62,10 +62,10 @@ function RaceCard({ race, isLatest }) {
             <ol className="divide-y divide-white/5 border-y border-white/10 bg-black/25">
                 {race.top3.map((driver) => (
                     <li key={driver.position} className="flex items-center gap-3 px-5 py-3 sm:px-6">
-                        <span className="w-5 shrink-0 text-center font-condensed text-2xl font-extrabold italic tabular-nums" style={{ color: getPodiumColor(driver.position) }}>{driver.position}</span>
+                        <span className="w-5 shrink-0 text-center font-condensed text-2xl font-extrabold tabular-nums" style={{ color: getPodiumColor(driver.position) }}>{driver.position}</span>
                         <span aria-hidden="true" className="h-9 w-[3px] shrink-0 rounded-full" style={{ background: getTeamColor(driver.team) }} />
                         <div className="min-w-0 flex-1">
-                            <div className="font-condensed text-lg font-bold uppercase leading-tight tracking-wide text-white">{driver.name}</div>
+                            <div className="font-condensed text-lg font-bold leading-tight tracking-wide text-white">{driver.name}</div>
                             <div className="text-sm text-gray-500">{driver.team}</div>
                         </div>
                         <span className="shrink-0 font-condensed text-base font-semibold tabular-nums text-gray-300">{driver.time || "—"}</span>
@@ -76,7 +76,7 @@ function RaceCard({ race, isLatest }) {
             <div className="flex flex-1 items-start justify-between gap-3 px-5 py-4 sm:px-6">
                 <div>
                     {/* Purple marks the fastest lap on F1 timing screens. */}
-                    <div className="text-xs font-semibold uppercase tracking-[0.15em] text-[#B97CFF]">Fastest lap</div>
+                    <div className="text-xs font-semibold uppercase tracking-wider text-[#B97CFF]">Fastest lap</div>
                     <div className="mt-1 text-sm text-gray-300">{race.fastestLap?.driver || "—"}</div>
                 </div>
                 <div className="font-condensed text-xl font-bold tabular-nums text-white">{race.fastestLap?.time || "—"}</div>
@@ -92,7 +92,7 @@ function RaceCard({ race, isLatest }) {
                 <Link
                     href={`/results?season=${CURRENT_SEASON}&round=${race.round}`}
                     aria-label={`Full results of the ${race.raceName}`}
-                    className="group flex flex-1 items-center justify-between gap-2 px-5 py-4 text-sm font-bold uppercase tracking-[0.15em] text-white transition-colors hover:bg-white/5 hover:text-[#FF1801] sm:px-6"
+                    className="group flex flex-1 items-center justify-between gap-2 px-5 py-4 text-base font-semibold text-white transition-colors hover:bg-white/5 hover:text-[#FF1801] sm:px-6"
                 >
                     Full results
                     <ArrowRight size={16} aria-hidden="true" className="transition-transform group-hover:translate-x-1" />
@@ -101,7 +101,7 @@ function RaceCard({ race, isLatest }) {
                     <Link
                         href={`/replay?round=${race.round}`}
                         aria-label={`Replay of the ${race.raceName}`}
-                        className="flex items-center gap-2 px-5 py-4 text-sm font-bold uppercase tracking-[0.15em] text-gray-300 transition-colors hover:bg-white/5 hover:text-[#FF1801]"
+                        className="flex items-center gap-2 px-5 py-4 text-base font-semibold text-gray-300 transition-colors hover:bg-white/5 hover:text-[#FF1801]"
                     >
                         <Play size={14} aria-hidden="true" />
                         Replay
@@ -118,10 +118,10 @@ export default function RecentRaces({ races, safetyCars }) {
     return (
         <section aria-labelledby="recent-races-title" className="border-t border-white/5 bg-[#0A0A0A] px-6 py-12 md:px-8 md:py-20">
             <div className="container mx-auto">
-                <SectionHeader id="recent-races-title" eyebrow={`${CURRENT_SEASON} Season`} title="Recent" accent="Races">
+                <SectionHeader id="recent-races-title" title="Recent races">
                     <Link
                         href={`/results?season=${CURRENT_SEASON}`}
-                        className="group inline-flex w-fit items-center gap-3 rounded-sm border border-white/15 px-5 py-3 text-sm font-bold uppercase tracking-[0.15em] text-white transition-colors hover:border-[#FF1801] hover:text-[#FF1801]"
+                        className="group inline-flex w-fit items-center gap-3 rounded-sm border border-white/15 px-5 py-3 text-base font-semibold text-white transition-colors hover:border-[#FF1801] hover:text-[#FF1801]"
                     >
                         All results
                         <ArrowRight size={16} aria-hidden="true" className="transition-transform group-hover:translate-x-1" />

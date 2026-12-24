@@ -26,23 +26,22 @@ export default async function NewsPage() {
     const { data, source } = await getNews();
     const articles = data.map(article => ({ ...article, age: formatAge(article.pubDate) }));
     const [featured, ...rest] = articles;
+    // Only the sites that actually answered.
+    const sources = [...new Set(articles.map(article => article.source))];
 
     return (
         <main className="bg-[#0A0A0A] min-h-screen text-white font-sans selection:bg-[#FF1801]">
             <AutoRefresh minutes={30} />
             <PageWrapper>
                 <PageHeader
-                    title="Latest"
-                    subtitle="News"
-                    eyebrow="F1 Paddock Coverage"
-                    watermark="NEWS"
-                    description="Breaking stories, race reports, and insights from the Formula 1 paddock — refreshed every 30 minutes."
+                    title="Latest news"
+                    description="Formula 1 stories from Motorsport.com, The Race and BBC Sport, newest first."
                 />
 
                 <section className="bg-[#0A0A0A] py-5 md:py-6 px-4 md:px-12">
                     <div className="container-custom">
                         {source === 'unavailable' ? (
-                            <ErrorPanel title="News unavailable" message="The BBC Sport feed could not be loaded. Please try again shortly." />
+                            <ErrorPanel title="News unavailable" message="None of the news sources could be loaded. Please try again shortly." />
                         ) : (
                             <>
                                 <div className="mb-12">
@@ -51,11 +50,7 @@ export default async function NewsPage() {
 
                                 {rest.length > 0 && (
                                     <div className="flex items-center space-x-4 mb-8">
-                                        <div className="w-8 md:w-12 h-[1px] bg-[#FF1801]" />
-                                        <span className="text-[#FF1801] uppercase tracking-[0.3em] text-[10px] md:text-xs font-bold font-condensed flex items-center gap-2">
-                                            <Rss size={10} />
-                                            All Stories
-                                        </span>
+                                        <h2 className="font-condensed text-2xl font-bold text-white">All stories</h2>
                                     </div>
                                 )}
 
@@ -64,12 +59,12 @@ export default async function NewsPage() {
                                 </div>
 
                                 <div className="mt-12 pt-8 border-t border-white/5 flex flex-wrap items-center justify-between gap-3">
-                                    <div className="flex items-center gap-2 text-gray-600 text-[10px] uppercase tracking-widest font-condensed">
+                                    <div className="flex items-center gap-2 text-gray-600 text-xs uppercase tracking-widest font-condensed">
                                         <Rss size={10} />
-                                        Source: BBC Sport F1
+                                        {sources.length === 1 ? 'Source' : 'Sources'}: {sources.join(', ')}
                                     </div>
-                                    <div className="text-gray-600 text-[10px] uppercase tracking-widest font-condensed">
-                                        Updated every 30 min
+                                    <div className="text-gray-600 text-xs uppercase tracking-widest font-condensed">
+                                        Newest story: {featured.age}
                                     </div>
                                 </div>
                             </>

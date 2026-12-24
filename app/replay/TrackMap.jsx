@@ -118,7 +118,7 @@ export default function TrackMap({ replay, timeline, clock, selected, onSelect, 
                                 <text
                                     x={chosen ? 16 : 9}
                                     y={-5}
-                                    fontSize={chosen ? 13 : compact ? 9 : 10}
+                                    fontSize={chosen ? 14 : 12}
                                     fontWeight={chosen ? 900 : 700}
                                     fill="#FFFFFF"
                                     stroke={SURFACE}

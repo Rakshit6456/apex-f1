@@ -20,7 +20,7 @@ export function ErrorPanel({ title = 'Data unavailable', message = 'The data ser
     return (
         <div role="alert" className="mx-4 md:mx-12 my-10 flex flex-col items-center text-center gap-4 border border-[#FF1801]/30 bg-[#FF1801]/5 rounded-sm px-6 py-12">
             <CloudOff size={32} className="text-[#FF1801]" />
-            <h2 className="text-2xl font-black uppercase italic font-condensed text-white">{title}</h2>
+            <h2 className="text-2xl font-bold font-condensed text-white">{title}</h2>
             <p className="text-sm text-gray-400 max-w-md">{message}</p>
             <RetryButton />
         </div>
@@ -31,7 +31,7 @@ export function EmptyPanel({ title, message }) {
     return (
         <div className="mx-4 md:mx-12 my-10 flex flex-col items-center text-center gap-3 px-6 py-16">
             <div className="text-5xl" aria-hidden="true">🏁</div>
-            <h2 className="text-3xl font-black uppercase italic font-condensed text-white">{title}</h2>
+            <h2 className="text-3xl font-bold font-condensed text-white">{title}</h2>
             <p className="text-sm text-gray-500 max-w-md">{message}</p>
         </div>
     );

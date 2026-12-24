@@ -132,10 +132,10 @@ function RaceDetailsPanel({ race, onClose }) {
 
                 {/* Header */}
                 <div className="p-5 md:p-8 pb-6 border-b border-white/5">
-                    <span className="text-[#FF1801] font-condensed text-xs font-black tracking-[0.3em] uppercase">
+                    <span className="text-gray-400 font-condensed text-xs font-black tracking-wider uppercase">
                         Round {race.round.padStart(2, '0')} · {CURRENT_SEASON} Season
                     </span>
-                    <h2 className="mt-2 text-3xl md:text-4xl font-black text-white font-condensed uppercase italic leading-tight pr-10">
+                    <h2 className="mt-2 text-3xl md:text-4xl font-bold text-white font-condensed leading-tight pr-10">
                         {getCountryFlag(race.Circuit.Location.country)} {race.raceName}
                     </h2>
                     <p className="mt-1 text-gray-500 font-condensed text-sm uppercase tracking-widest">
@@ -146,8 +146,8 @@ function RaceDetailsPanel({ race, onClose }) {
                 {/* Session Schedule */}
                 <div className="p-5 md:p-8 pt-6 border-b border-white/5">
                     <div className="flex items-center gap-2 mb-5">
-                        <Calendar size={14} className="text-[#FF1801]" />
-                        <h3 className="text-xs font-black tracking-[0.3em] uppercase text-gray-400">
+                        <Calendar size={14} className="text-gray-500" />
+                        <h3 className="text-xs font-black tracking-wider uppercase text-gray-400">
                             Weekend Schedule {sessionInfo.isSprint && <span className="text-[#FFD700]">· Sprint</span>}
                         </h3>
                     </div>
@@ -178,8 +178,8 @@ function RaceDetailsPanel({ race, onClose }) {
                 {/* Circuit Insights */}
                 <div className="p-5 md:p-8 pt-6">
                     <div className="flex items-center gap-2 mb-5">
-                        <Trophy size={14} className="text-[#FF1801]" />
-                        <h3 className="text-xs font-black tracking-[0.3em] uppercase text-gray-400">Circuit Insights</h3>
+                        <Trophy size={14} className="text-gray-500" />
+                        <h3 className="text-xs font-black tracking-wider uppercase text-gray-400">Circuit Insights</h3>
                     </div>
 
                     {history.status === 'loading' ? (
@@ -195,7 +195,7 @@ function RaceDetailsPanel({ race, onClose }) {
                         </div>
                     ) : insights.noHistory ? (
                         <div className="px-4 py-4 rounded-sm bg-white/[0.02] border border-white/5 text-sm text-gray-500 flex items-center gap-2">
-                            <Flag size={14} className="text-[#FF1801] shrink-0" />
+                            <Flag size={14} className="text-gray-500 shrink-0" />
                             New addition to the calendar — no prior Formula 1 history at this circuit yet.
                         </div>
                     ) : (
@@ -222,9 +222,9 @@ function RaceDetailsPanel({ race, onClose }) {
 function InsightTile({ label, value, sub }) {
     return (
         <div className="bg-white/[0.02] border border-white/5 rounded-sm p-4">
-            <div className="text-[9px] font-bold tracking-widest uppercase text-gray-500 mb-2">{label}</div>
-            <div className="text-lg font-black text-white font-condensed uppercase italic leading-tight truncate">{value}</div>
-            {sub && <div className="text-[10px] text-[#FF1801] uppercase tracking-wide mt-1 truncate">{sub}</div>}
+            <div className="text-xs font-bold tracking-widest uppercase text-gray-500 mb-2">{label}</div>
+            <div className="text-lg font-bold text-white font-condensed leading-tight truncate">{value}</div>
+            {sub && <div className="text-xs text-gray-400 uppercase tracking-wide mt-1 truncate">{sub}</div>}
         </div>
     );
 }

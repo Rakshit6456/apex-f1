@@ -13,7 +13,7 @@ Your pit wall, anywhere: a Formula 1 dashboard built with Next.js.
 | Title Race | Points progression, plus a title calculator during the season and a recap after it |
 | Replay | Lap-by-lap race replay with pit stops, safety cars and tyres |
 | Head-to-Head | Two drivers compared across a season |
-| News | Formula 1 headlines from BBC Sport |
+| News | Formula 1 stories from Motorsport.com, The Race and BBC Sport, newest first |
 
 ## Running it
 

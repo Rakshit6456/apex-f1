@@ -27,13 +27,10 @@ export default async function ResultsPage({ searchParams }) {
     return (
         <main className="results-container bg-[#0A0A0A] min-h-screen text-white font-sans selection:bg-[#FF1801] selection:text-white">
             <PageHeader
-                title="Race"
-                subtitle="Results"
-                eyebrow={`${season} Formula One Season`}
-                watermark={String(season)}
+                title="Race results"
             >
                 {season !== CURRENT_SEASON && races.length > 0 && (
-                    <p className="text-xs font-bold uppercase tracking-[0.2em] text-gray-500">
+                    <p className="text-xs font-bold uppercase tracking-wider text-gray-500">
                         <span className="text-[#FFD700]">{completed}</span> of {races.length} rounds complete
                     </p>
                 )}

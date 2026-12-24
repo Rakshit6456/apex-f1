@@ -68,10 +68,10 @@ function RunningOrder({ replay, step, selected, onSelect }) {
                             <span className="w-9 text-left font-condensed font-bold text-sm uppercase" title={`${driver.name}, ${driver.team}`}>{driver.code}</span>
                             <span className="flex items-center gap-1 w-14">
                                 {tyre && <TyreBadge tyre={tyre} />}
-                                {tyre && tyre.age !== null && <span className="text-[10px] tabular-nums text-gray-500" title="Laps on this set">{tyre.age}</span>}
+                                {tyre && tyre.age !== null && <span className="text-xs tabular-nums text-gray-500" title="Laps on this set">{tyre.age}</span>}
                             </span>
-                            <span className="w-11 text-left text-[10px] text-gray-500">{stops > 0 && !final ? `${stops} ${stops === 1 ? 'stop' : 'stops'}` : ''}</span>
-                            <span className="ml-auto text-[11px] whitespace-nowrap"><Status row={row} step={step} stopped={replay.redFlags.includes(step)} /></span>
+                            <span className="w-11 text-left text-xs text-gray-500">{stops > 0 && !final ? `${stops} ${stops === 1 ? 'stop' : 'stops'}` : ''}</span>
+                            <span className="ml-auto text-xs whitespace-nowrap"><Status row={row} step={step} stopped={replay.redFlags.includes(step)} /></span>
                         </button>
                     </li>
                 );

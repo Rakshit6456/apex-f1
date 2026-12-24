@@ -55,7 +55,7 @@ function PositionChart({ replay, step, selected, onSelect, duration }) {
                     return (
                         <g key={`${period.type}-${period.from}`}>
                             <rect x={from} y={margin.top - 10} width={to - from} height={height - margin.top - margin.bottom + 20} fill="#FFD12E" opacity="0.1" />
-                            <text x={from + 3} y={height - margin.bottom + 8} fontSize="9" fontWeight="700" fill="#FFD12E">{period.type}</text>
+                            <text x={from + 3} y={height - margin.bottom + 8} fontSize="12" fontWeight="700" fill="#FFD12E">{period.type}</text>
                         </g>
                     );
                 })}
@@ -66,13 +66,13 @@ function PositionChart({ replay, step, selected, onSelect, duration }) {
                 {drivers.map((_, i) => (
                     <g key={i}>
                         <line x1={margin.left} x2={margin.left + plotWidth} y1={y(i + 1)} y2={y(i + 1)} stroke="#222222" />
-                        <text x={margin.left - 8} y={y(i + 1)} dy="0.32em" textAnchor="end" fontSize="10" fill="#898781">{i + 1}</text>
+                        <text x={margin.left - 8} y={y(i + 1)} dy="0.32em" textAnchor="end" fontSize="12" fill="#898781">{i + 1}</text>
                     </g>
                 ))}
                 {Array.from({ length: totalLaps }, (_, i) => i + 1).filter(lap => (lap === 1 || (lap % lapStep === 0 && lap > lapStep / 2)) && x(result) - x(lap) > 28).map(lap => (
-                    <text key={lap} x={x(lap)} y={height - 4} textAnchor="middle" fontSize="10" fill="#898781">{lap}</text>
+                    <text key={lap} x={x(lap)} y={height - 4} textAnchor="middle" fontSize="12" fill="#898781">{lap}</text>
                 ))}
-                <text x={x(result)} y={height - 4} textAnchor="middle" fontSize="10" fontWeight="700" fill="#c3c2b7">RES</text>
+                <text x={x(result)} y={height - 4} textAnchor="middle" fontSize="12" fontWeight="700" fill="#c3c2b7">RES</text>
                 <line x1={x(step)} x2={x(step)} y1={margin.top - 10} y2={height - margin.bottom + 10} stroke="#898781" strokeDasharray="3 3" />
 
                 {ordered.map(driver => {
@@ -121,7 +121,7 @@ function PositionChart({ replay, step, selected, onSelect, duration }) {
                                     <text
                                         x={chosen ? 13 : 9}
                                         dy="0.34em"
-                                        fontSize={compact ? 9 : 10}
+                                        fontSize="12"
                                         fontWeight={chosen ? 900 : 600}
                                         fill={chosen ? '#FFFFFF' : '#c3c2b7'}
                                         stroke={SURFACE}

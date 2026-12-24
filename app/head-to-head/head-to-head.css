@@ -52,8 +52,8 @@
     top: 8px;
     right: 12px;
     font-family: var(--mono);
-    font-size: 8px;
-    letter-spacing: 2px;
+    font-size: 12px;
+    letter-spacing: 1px;
     color: var(--grey);
     opacity: 0;
     transition: opacity 0.2s;
@@ -65,8 +65,8 @@
 
 .selector-label {
     font-family: var(--mono);
-    font-size: 9px;
-    letter-spacing: 3px;
+    font-size: 12px;
+    letter-spacing: 1px;
     color: var(--grey);
     text-transform: uppercase;
     margin-bottom: 8px;
@@ -101,7 +101,7 @@
 
 .selector-team {
     font-family: var(--mono);
-    font-size: 10px;
+    font-size: 12px;
     letter-spacing: 1px;
     color: var(--grey);
 }
@@ -110,7 +110,7 @@
     font-family: var(--cond);
     font-size: 28px;
     font-weight: 900;
-    color: var(--red);
+    color: var(--grey);
     letter-spacing: 6px;
     text-align: center;
 }
@@ -152,13 +152,7 @@
 .modal-title {
     font-family: var(--cond);
     font-size: 28px;
-    font-weight: 900;
-    text-transform: uppercase;
-    letter-spacing: -0.5px;
-}
-
-.modal-title span {
-    color: var(--red);
+    font-weight: 700;
 }
 
 .modal-close {
@@ -263,7 +257,7 @@
 
 .driver-option-team {
     font-family: var(--mono);
-    font-size: 9px;
+    font-size: 12px;
     letter-spacing: 1px;
     color: var(--grey);
 }
@@ -312,25 +306,6 @@
     text-align: right;
 }
 
-.ghost-num {
-    position: absolute;
-    font-family: var(--cond);
-    font-size: 160px;
-    font-weight: 900;
-    opacity: 0.04;
-    line-height: 1;
-    top: 50%;
-    transform: translateY(-50%);
-}
-
-.driver-header-side:not(.right) .ghost-num {
-    right: -20px;
-}
-
-.driver-header-side.right .ghost-num {
-    left: -20px;
-}
-
 .driver-firstname {
     font-family: var(--cond);
     font-size: 16px;
@@ -373,15 +348,29 @@
     font-family: var(--cond);
     font-size: 28px;
     font-weight: 900;
-    color: var(--red);
+    color: var(--grey);
     letter-spacing: 6px;
 }
 
 .gap-badge {
-    background: rgba(255, 24, 1, 0.12);
-    border: 1px solid rgba(255, 24, 1, 0.3);
+    background: rgba(255, 255, 255, 0.05);
+    border: 1px solid rgba(255, 255, 255, 0.12);
     padding: 8px 14px;
     text-align: center;
+}
+
+.gap-num {
+    font-family: var(--cond);
+    font-size: 28px;
+    font-weight: 700;
+    line-height: 1;
+}
+
+.gap-label,
+.driver-pts-label {
+    margin-top: 4px;
+    font-size: 14px;
+    color: #9ca3af;
 }
 
 .stats-comparison {
@@ -468,7 +457,6 @@
     .driver-header-side { padding: 24px 16px; }
     .driver-lastname { font-size: 32px; }
     .driver-pts { font-size: 44px; }
-    .ghost-num { font-size: 80px; }
     
     .vs-center {
         border: none;
@@ -483,7 +471,7 @@
     }
     .stat-label-cell {
         width: 100px;
-        font-size: 8px;
+        font-size: 12px;
     }
     .stat-val {
         font-size: 22px;
@@ -501,7 +489,7 @@
     .driver-pts { font-size: 36px; }
     .stat-val { font-size: 18px; }
     .stat-label-cell { width: 80px; }
-    .stat-label { font-size: 7px; }
+    .stat-label { font-size: 12px; }
 }
 
 /* Selectors and options are real buttons */

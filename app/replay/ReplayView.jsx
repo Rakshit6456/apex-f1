@@ -93,18 +93,18 @@ export default function ReplayView({ replay }) {
                     </div>
                     <div className="w-full sm:w-auto sm:ml-auto flex items-center justify-end gap-2">
                         {safetyCar && (
-                            <span className="inline-flex items-center gap-1.5 rounded-sm bg-[#FFD12E] px-2 py-1 text-[10px] font-black uppercase tracking-widest text-black">
+                            <span className="inline-flex items-center gap-1.5 rounded-sm bg-[#FFD12E] px-2 py-1 text-xs font-black uppercase tracking-widest text-black">
                                 <TriangleAlert size={12} />{safetyCar.type === 'SC' ? 'Safety car' : 'VSC'}
                             </span>
                         )}
                         {redFlag && (
-                            <span className="inline-flex items-center gap-1.5 rounded-sm bg-[#FF1801] px-2 py-1 text-[10px] font-black uppercase tracking-widest">
+                            <span className="inline-flex items-center gap-1.5 rounded-sm bg-[#FF1801] px-2 py-1 text-xs font-black uppercase tracking-widest">
                                 <Flag size={12} />Red flag
                             </span>
                         )}
                         <span className="flex flex-row-reverse items-baseline gap-3 sm:block text-right">
-                            <span className="block font-condensed font-black uppercase italic text-lg md:text-2xl leading-tight tabular-nums">{label}</span>
-                            <span className="block text-[10px] uppercase tracking-widest text-gray-500 tabular-nums" title="Time spent racing, leaving out red flag stoppages">
+                            <span className="block font-condensed font-bold text-lg md:text-2xl leading-tight tabular-nums">{label}</span>
+                            <span className="block text-xs uppercase tracking-widest text-gray-500 tabular-nums" title="Time spent racing, leaving out red flag stoppages">
                                 Race time {formatRaceTime(timeAt(timeline, clock))}
                             </span>
                         </span>
@@ -130,8 +130,8 @@ export default function ReplayView({ replay }) {
                     <div className="flex items-center gap-3">
                         <span aria-hidden="true" className="w-4 h-4 rounded-full" style={{ background: replayColor(driver.teamId), boxShadow: `0 0 0 2px #fff, 0 0 10px 4px ${replayColor(driver.teamId)}` }} />
                         <div>
-                            <div className="font-condensed font-black uppercase italic text-xl leading-tight">{driver.name}</div>
-                            <div className="text-[10px] uppercase tracking-widest text-gray-500">{driver.team}</div>
+                            <div className="font-condensed font-bold text-xl leading-tight">{driver.name}</div>
+                            <div className="text-xs uppercase tracking-widest text-gray-500">{driver.team}</div>
                         </div>
                     </div>
                     <Fact label="Grid" value={driver.grid || 'Pit lane'} />
@@ -142,7 +142,7 @@ export default function ReplayView({ replay }) {
                     />
                     <Fact label="Pit stops" value={driver.pits.length ? driver.pits.map(p => `L${p.lap}`).join(', ') : 'None'} />
                     <Fact label="Tyres" value={driver.stints?.map(s => TYRES[s.tyre].letter).join(' → ') || 'No data'} />
-                    <button type="button" onClick={() => setSelected(null)} className="ml-auto text-[10px] font-bold uppercase tracking-widest text-gray-400 hover:text-white cursor-pointer">Clear</button>
+                    <button type="button" onClick={() => setSelected(null)} className="ml-auto text-xs font-bold uppercase tracking-widest text-gray-400 hover:text-white cursor-pointer">Clear</button>
                 </div>
             ) : (
                 <p className="text-sm text-gray-500">Select a dot or a driver to highlight them.</p>
@@ -150,7 +150,7 @@ export default function ReplayView({ replay }) {
 
             <div className="grid grid-cols-1 lg:grid-cols-[20rem_minmax(0,1fr)] gap-4 items-start">
                 <section aria-label="Running order" className={`${PANEL} order-2 lg:order-1`}>
-                    <h2 className="px-1 mb-2 text-[10px] font-bold uppercase tracking-[0.3em] text-gray-500">{step === end ? 'Final classification' : 'Running order'}</h2>
+                    <h2 className="px-1 mb-2 text-xs font-bold uppercase tracking-wider text-gray-500">{step === end ? 'Final classification' : 'Running order'}</h2>
                     <RunningOrder replay={replay} step={step} selected={selected} onSelect={select} />
                 </section>
                 <section aria-label="Race view" className={`${PANEL} order-1 lg:order-2 min-w-0 lg:sticky lg:top-52`}>
@@ -163,14 +163,14 @@ export default function ReplayView({ replay }) {
                                     aria-pressed={view === id}
                                     disabled={id === 'track' && !replay.track}
                                     onClick={() => setView(id)}
-                                    className={`px-3 py-2 text-[10px] font-black uppercase tracking-widest cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${view === id ? 'bg-[#FF1801] text-white' : 'text-gray-400 hover:bg-white/5'}`}
+                                    className={`px-3 py-2 text-xs font-black uppercase tracking-widest cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed ${view === id ? 'bg-[#FF1801] text-white' : 'text-gray-400 hover:bg-white/5'}`}
                                 >
                                     {name}
                                 </button>
                             ))}
                         </div>
                         {view === 'track' && (
-                            <label className="flex items-center gap-2 text-[11px] text-gray-400 cursor-pointer">
+                            <label className="flex items-center gap-2 text-xs text-gray-400 cursor-pointer">
                                 <input type="checkbox" checked={showNames} onChange={e => setShowNames(e.target.checked)} />
                                 Driver names
                             </label>
@@ -179,21 +179,21 @@ export default function ReplayView({ replay }) {
                     {view === 'track' ? (
                         <>
                             <TrackMap replay={replay} timeline={timeline} clock={clock} selected={selected} onSelect={select} showNames={showNames} />
-                            <p className="px-1 mt-1 text-[11px] text-gray-600">
+                            <p className="px-1 mt-1 text-xs text-gray-600">
                                 Track shape traced from car position data{replay.trackSeason !== replay.season ? ` at the ${replay.trackSeason} race` : ''}. Cars are placed using lap times, so spots within a lap are estimates.
                             </p>
                         </>
                     ) : (
                         <PositionChart replay={replay} step={step} selected={selected} onSelect={select} duration={300} />
                     )}
-                    {!replay.track && <p className="px-1 mt-1 text-[11px] text-gray-500">No track map is available for this race.</p>}
+                    {!replay.track && <p className="px-1 mt-1 text-xs text-gray-500">No track map is available for this race.</p>}
                     <TeamLegend drivers={drivers} />
                 </section>
             </div>
 
             {step === end && (
                 <section className={PANEL} aria-label="Stewards' penalties">
-                    <h2 className="mb-2 text-[10px] font-bold uppercase tracking-[0.3em] text-gray-500">Why the classification can differ</h2>
+                    <h2 className="mb-2 text-xs font-bold uppercase tracking-wider text-gray-500">Why the classification can differ</h2>
                     <p className="text-sm text-gray-400 mb-2">Arrows show places gained or lost compared with the order on the road at the flag.</p>
                     {replay.penalties.length > 0 && (
                         <ul className="space-y-1 text-xs text-gray-300">
@@ -204,7 +204,7 @@ export default function ReplayView({ replay }) {
             )}
 
             <section aria-label="Tyre strategy" className={PANEL}>
-                <h2 className="mb-3 text-[10px] font-bold uppercase tracking-[0.3em] text-gray-500">Tyre strategy</h2>
+                <h2 className="mb-3 text-xs font-bold uppercase tracking-wider text-gray-500">Tyre strategy</h2>
                 <TyreStrategy replay={replay} step={step} selected={selected} onSelect={select} />
             </section>
 
@@ -221,7 +221,7 @@ const bestLap = (driver) => {
 function Fact({ label, value }) {
     return (
         <div>
-            <div className="text-[9px] font-bold uppercase tracking-widest text-gray-500">{label}</div>
+            <div className="text-xs font-bold uppercase tracking-widest text-gray-500">{label}</div>
             <div className="text-sm font-bold tabular-nums">{value}</div>
         </div>
     );
@@ -232,7 +232,7 @@ const TeamLegend = memo(function TeamLegend({ drivers }) {
     return (
         <ul aria-label="Team colours" className="flex flex-wrap gap-x-4 gap-y-1 mt-3 px-1">
             {teams.map(([id, name]) => (
-                <li key={id} className="flex items-center gap-1.5 text-[11px] text-gray-400">
+                <li key={id} className="flex items-center gap-1.5 text-xs text-gray-400">
                     <span aria-hidden="true" className="w-2.5 h-2.5 rounded-full" style={{ background: replayColor(id) }} />
                     {name.replace(/ F1 Team$/, '')}
                 </li>

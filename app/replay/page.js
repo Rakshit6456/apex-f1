@@ -21,10 +21,7 @@ export default async function ReplayPage({ searchParams }) {
         <main className="min-h-screen bg-[#0A0A0A] text-white selection:bg-[#FF1801] selection:text-white pb-20">
             <PageWrapper>
                 <PageHeader
-                    title="Race"
-                    subtitle="Replay"
-                    eyebrow={`${CURRENT_SEASON} Season`}
-                    watermark="LAP"
+                    title="Race replay"
                     description="Watch the field move lap by lap, with pit stops, safety cars and tyre strategy."
                 >
                     {selected && <RaceSelect races={races} round={selected.round} />}

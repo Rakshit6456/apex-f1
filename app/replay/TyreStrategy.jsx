@@ -18,7 +18,7 @@ function TyreStrategy({ replay, step, selected, onSelect }) {
             <ul className="flex flex-wrap gap-4 mb-4 text-xs text-gray-400" aria-label="Tyre compounds">
                 {used.map(key => (
                     <li key={key} className="flex items-center gap-1.5">
-                        <span aria-hidden="true" className="inline-flex items-center justify-center w-5 h-5 rounded-sm text-[10px] font-black" style={{ background: TYRES[key].color, color: TYRES[key].ink }}>{TYRES[key].letter}</span>
+                        <span aria-hidden="true" className="inline-flex items-center justify-center w-5 h-5 rounded-sm text-xs font-black" style={{ background: TYRES[key].color, color: TYRES[key].ink }}>{TYRES[key].letter}</span>
                         {TYRES[key].name}
                     </li>
                 ))}
@@ -26,7 +26,7 @@ function TyreStrategy({ replay, step, selected, onSelect }) {
 
             {safetyCars?.length > 0 && (
                 <div className="flex items-center gap-2 px-1 mb-1">
-                    <span className="w-14 shrink-0 text-[9px] font-bold uppercase tracking-widest text-[#FFD12E]">Safety</span>
+                    <span className="w-14 shrink-0 text-xs font-bold uppercase tracking-widest text-[#FFD12E]">Safety</span>
                     <div className="relative flex-1 h-3">
                         {safetyCars.map(period => (
                             <span
@@ -69,14 +69,14 @@ function TyreStrategy({ replay, step, selected, onSelect }) {
                                             <span
                                                 key={stint.from}
                                                 title={`${tyre.name}, laps ${stint.from} to ${stint.to}${stint.age ? `, ${stint.age} laps old at fitting` : ''}`}
-                                                className="absolute inset-y-0 flex items-center justify-center overflow-hidden rounded-sm border-r-2 border-[#111] text-[10px] font-black"
+                                                className="absolute inset-y-0 flex items-center justify-center overflow-hidden rounded-sm border-r-2 border-[#111] text-xs font-black"
                                                 style={{ left: percent(stint.from - 1), width: percent(stint.to - stint.from + 1), background: tyre.color, color: tyre.ink }}
                                             >
                                                 {tyre.letter}
                                             </span>
                                         );
                                     })}
-                                    {!driver.stints && <span className="absolute inset-0 flex items-center text-[10px] text-gray-600">{driver.status === 'Did not start' ? 'Did not start' : 'No tyre data'}</span>}
+                                    {!driver.stints && <span className="absolute inset-0 flex items-center text-xs text-gray-600">{driver.status === 'Did not start' ? 'Did not start' : 'No tyre data'}</span>}
                                     {/* Laps still to come are shaded. */}
                                     <span aria-hidden="true" className="absolute inset-y-0 right-0 bg-[#111]/80" style={{ left: percent(shown) }} />
                                 </span>
@@ -86,7 +86,7 @@ function TyreStrategy({ replay, step, selected, onSelect }) {
                 })}
             </ul>
 
-            <div className="flex gap-2 px-1 mt-1 text-[10px] text-gray-500">
+            <div className="flex gap-2 px-1 mt-1 text-xs text-gray-500">
                 <span className="w-14 shrink-0">Lap</span>
                 <div className="flex flex-1 justify-between tabular-nums">
                     <span>1</span><span>{Math.round(totalLaps / 2)}</span><span>{totalLaps}</span>

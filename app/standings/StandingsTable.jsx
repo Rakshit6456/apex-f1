@@ -8,7 +8,7 @@ import { getTeamColor } from '../utils/teamColors';
 import { getPodiumColor } from '../utils/podiumColors';
 import { CURRENT_SEASON } from '../lib/season';
 
-const HEAD = 'py-4 md:py-5 text-xs text-gray-400 font-bold uppercase tracking-[0.2em] font-condensed';
+const HEAD = 'py-4 md:py-5 text-xs text-gray-400 font-bold uppercase tracking-wider font-condensed';
 
 export default async function StandingsTable({ season, view }) {
     const isDriverView = view === 'drivers';
@@ -56,7 +56,7 @@ export default async function StandingsTable({ season, view }) {
                                     style={{ borderLeftColor: podiumColor }}
                                 >
                                     <td className="py-3 md:py-4 px-3 md:px-6 w-px">
-                                        <div className="text-2xl md:text-3xl font-extrabold italic tracking-tighter font-condensed tabular-nums text-white/50" style={{ color: podiumColor }}>{position}</div>
+                                        <div className="text-2xl md:text-3xl font-extrabold tracking-tighter font-condensed tabular-nums text-white/50" style={{ color: podiumColor }}>{position}</div>
                                     </td>
                                     <td className="py-3 md:py-4 pr-2 md:pr-6">
                                         <div className="flex items-center gap-3 md:gap-4">
@@ -78,11 +78,11 @@ export default async function StandingsTable({ season, view }) {
                                                     {isDriverView ? `${item.Driver.givenName} ${item.Driver.familyName}` : teamName}
                                                 </div>
                                                 {isDriverView ? (
-                                                    <div className="md:hidden text-[10px] uppercase tracking-widest mt-0.5" style={{ color: teamColor }}>{teamName || 'Unknown'}</div>
+                                                    <div className="md:hidden text-xs uppercase tracking-widest mt-0.5" style={{ color: teamColor }}>{teamName || 'Unknown'}</div>
                                                 ) : (
-                                                    <div className="text-[10px] text-gray-500 uppercase tracking-widest mt-1">{item.Constructor.nationality}</div>
+                                                    <div className="text-xs text-gray-500 uppercase tracking-widest mt-1">{item.Constructor.nationality}</div>
                                                 )}
-                                                <div className="md:hidden text-[10px] text-gray-500 uppercase tracking-wider mt-0.5">{summary}</div>
+                                                <div className="md:hidden text-xs text-gray-500 uppercase tracking-wider mt-0.5">{summary}</div>
                                             </div>
                                         </div>
                                     </td>
@@ -99,7 +99,7 @@ export default async function StandingsTable({ season, view }) {
                                     <td className="py-3 md:py-4 px-3 md:px-6 text-right w-px">
                                         <div className="flex flex-col items-end">
                                             <span className="text-xl md:text-2xl font-bold text-white leading-none tabular-nums tracking-tighter font-condensed" style={{ color: podiumColor }}>{item.points}</span>
-                                            <span className="text-[10px] text-gray-500 uppercase tracking-widest mt-1">PTS</span>
+                                            <span className="text-xs text-gray-500 uppercase tracking-widest mt-1">PTS</span>
                                         </div>
                                     </td>
                                     <td className="py-4 px-6 text-center hidden md:table-cell">

@@ -40,7 +40,7 @@ export default async function RaceReport({ season, race }) {
                             <div className="race-date-big">
                                 {new Date(raceData.date).toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).toUpperCase()}
                             </div>
-                            <div style={{ fontFamily: 'var(--mono)', fontSize: '11px', color: 'var(--mid)', letterSpacing: '2px', marginTop: '8px' }}>
+                            <div style={{ fontFamily: 'var(--mono)', fontSize: '12px', color: 'var(--mid)', letterSpacing: '2px', marginTop: '8px' }}>
                                 {raceData.Circuit.circuitName.toUpperCase()}
                             </div>
                         </div>
@@ -95,7 +95,7 @@ export default async function RaceReport({ season, race }) {
                             </div>
                             <div className="race-stat-box">
                                 <div className="race-stat-label">RETIREMENTS</div>
-                                <div className="race-stat-value" style={{ color: 'var(--red)' }}>{retirements.length}</div>
+                                <div className="race-stat-value">{retirements.length}</div>
                                 <div className="race-stat-sub">See below</div>
                             </div>
                         </div>
@@ -104,11 +104,11 @@ export default async function RaceReport({ season, race }) {
                     {/* RACE CLASSIFICATION */}
                     <section className="results-section">
                         <div className="section-header">
-                            <h2 className="section-title">RACE <span>CLASSIFICATION</span></h2>
+                            <h2 className="section-title">Race classification</h2>
                             {hasReplay && (
                                 <Link
                                     href={`/replay?round=${race.round}`}
-                                    className="inline-flex items-center gap-2 bg-[#B90E0A] hover:bg-[#FF1801] px-5 py-2.5 rounded-sm text-xs font-bold uppercase tracking-[0.2em] font-condensed"
+                                    className="inline-flex items-center gap-2 bg-[#B90E0A] hover:bg-[#FF1801] px-5 py-2.5 rounded-sm text-xs font-bold uppercase tracking-wider font-condensed"
                                 >
                                     <Play size={14} />Watch replay
                                 </Link>
@@ -217,7 +217,7 @@ export default async function RaceReport({ season, race }) {
                                             <div className="retirement-reason">{r.status}</div>
                                         </div>
                                     )) : (
-                                        <div className="stat-item-value italic">No retirements</div>
+                                        <div className="stat-item-value">No retirements</div>
                                     )}
                                 </div>
                             </div>

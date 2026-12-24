@@ -113,7 +113,7 @@ export default function ProgressionChart({ rounds, drivers, constructors }) {
     const shown = active !== null && active <= drawnTo && rounds[active] ? active : null;
     const readout = shown === null ? [] : [...series].sort((a, b) => b.history[shown] - a.history[shown]);
 
-    const button = 'inline-flex items-center gap-2 border border-white/15 rounded-sm px-3 py-2 text-[11px] font-bold uppercase tracking-widest text-gray-300 hover:bg-white/10 cursor-pointer';
+    const button = 'inline-flex items-center gap-2 border border-white/15 rounded-sm px-3 py-2 text-xs font-bold uppercase tracking-widest text-gray-300 hover:bg-white/10 cursor-pointer';
 
     return (
         <div>
@@ -125,7 +125,7 @@ export default function ProgressionChart({ rounds, drivers, constructors }) {
                             type="button"
                             aria-pressed={kind === option}
                             onClick={() => setKind(option)}
-                            className={`px-4 py-2 text-[11px] font-black uppercase tracking-widest cursor-pointer ${kind === option ? 'bg-[#FF1801] text-white' : 'text-gray-400 hover:bg-white/5'}`}
+                            className={`px-4 py-2 text-xs font-black uppercase tracking-widest cursor-pointer ${kind === option ? 'bg-[#FF1801] text-white' : 'text-gray-400 hover:bg-white/5'}`}
                         >
                             {option}
                         </button>
@@ -156,7 +156,7 @@ export default function ProgressionChart({ rounds, drivers, constructors }) {
                                 disabled={!on && full}
                                 onClick={() => toggle(entry.id)}
                                 title={entry.name}
-                                className={`inline-flex items-center gap-1.5 rounded-sm border px-2 py-1.5 text-[11px] font-bold uppercase tracking-wide cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 ${on ? 'border-white/30 text-white bg-white/5' : 'border-white/10 text-gray-500 hover:text-white'}`}
+                                className={`inline-flex items-center gap-1.5 rounded-sm border px-2 py-1.5 text-xs font-bold uppercase tracking-wide cursor-pointer disabled:cursor-not-allowed disabled:opacity-40 ${on ? 'border-white/30 text-white bg-white/5' : 'border-white/10 text-gray-500 hover:text-white'}`}
                             >
                                 <span aria-hidden="true" className="w-3 h-[3px] rounded-full" style={{ background: on ? SERIES_COLORS[chosen[entry.id]] : '#444' }} />
                                 {entry.code}
@@ -164,7 +164,7 @@ export default function ProgressionChart({ rounds, drivers, constructors }) {
                         );
                     })}
                 </div>
-                {full && <p className="text-[11px] text-gray-500 mb-2">Eight lines is the limit. Remove one to add another.</p>}
+                {full && <p className="text-xs text-gray-500 mb-2">Eight lines is the limit. Remove one to add another.</p>}
 
                 <div ref={frame} className="relative w-full">
                     <svg
@@ -183,11 +183,11 @@ export default function ProgressionChart({ rounds, drivers, constructors }) {
                         {ticks.map(tick => (
                             <g key={tick}>
                                 <line x1={margin.left} x2={margin.left + plotWidth} y1={y(tick)} y2={y(tick)} stroke={tick ? '#2c2c2a' : '#52514e'} />
-                                <text x={margin.left - 8} y={y(tick)} dy="0.32em" textAnchor="end" fontSize="11" fill="#898781">{tick}</text>
+                                <text x={margin.left - 8} y={y(tick)} dy="0.32em" textAnchor="end" fontSize="12" fill="#898781">{tick}</text>
                             </g>
                         ))}
                         {rounds.map((round, i) => (i % roundEvery === 0 ? (
-                            <text key={round.round} x={x(i)} y={height - 8} textAnchor="middle" fontSize="11" fill="#898781">R{round.round}</text>
+                            <text key={round.round} x={x(i)} y={height - 8} textAnchor="middle" fontSize="12" fill="#898781">R{round.round}</text>
                         ) : null))}
 
                         {shown !== null && <line x1={x(shown)} x2={x(shown)} y1={margin.top} y2={margin.top + plotHeight} stroke="#898781" />}
@@ -209,7 +209,7 @@ export default function ProgressionChart({ rounds, drivers, constructors }) {
                         {!compact && labels.map(label => (
                             <g key={label.id}>
                                 <polyline points={`${x(drawnTo) + 6},${label.y} ${x(drawnTo) + 12},${label.labelY}`} stroke={label.color} fill="none" />
-                                <text x={x(drawnTo) + 15} y={label.labelY} dy="0.32em" fontSize="11" fontWeight="700" fill="#c3c2b7">{label.text}</text>
+                                <text x={x(drawnTo) + 15} y={label.labelY} dy="0.32em" fontSize="12" fontWeight="700" fill="#c3c2b7">{label.text}</text>
                             </g>
                         ))}
                     </svg>
@@ -220,7 +220,7 @@ export default function ProgressionChart({ rounds, drivers, constructors }) {
                             className="pointer-events-none absolute top-2 z-10 min-w-40 rounded-sm border border-white/15 bg-black/90 px-3 py-2 shadow-xl"
                             style={x(shown) > width / 2 ? { right: width - x(shown) + 12 } : { left: x(shown) + 12 }}
                         >
-                            <div className="text-[10px] uppercase tracking-widest text-gray-400 mb-1.5">R{rounds[shown].round} · {rounds[shown].name.replace('Grand Prix', 'GP')}</div>
+                            <div className="text-xs uppercase tracking-widest text-gray-400 mb-1.5">R{rounds[shown].round} · {rounds[shown].name.replace('Grand Prix', 'GP')}</div>
                             {readout.map(s => (
                                 <div key={s.id} className="flex items-center gap-2 text-xs leading-5">
                                     <span aria-hidden="true" className="w-3 h-[2px]" style={{ background: s.color }} />

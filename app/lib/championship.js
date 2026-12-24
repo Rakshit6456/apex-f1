@@ -165,7 +165,12 @@ export function crownedChampion(schedule, standings, now = new Date()) {
 
     const [first, second] = standings.entries;
     if (!first) return null;
-    return { entry: first, margin: second ? roundPoints(first.points - second.points) : null };
+    return {
+        entry: first,
+        runnerUp: second || null,
+        margin: second ? roundPoints(first.points - second.points) : null,
+        rounds: Number(last.round),
+    };
 }
 
 // The first round after which nobody could still catch the champion on points.

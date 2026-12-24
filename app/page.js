@@ -75,21 +75,20 @@ export default async function Home() {
   await connection(); // render per request: the countdown depends on the current time
 
   return (
-    <main className="bg-[#0A0A0A] min-h-screen text-white font-sans selection:bg-[#FF1801] selection:text-white pb-20">
+    <main className="bg-[#0A0A0A] min-h-screen text-white font-sans selection:bg-[#FF1801] selection:text-white">
       <PageWrapper>
-        <Suspense fallback={<Hero nextRace={null} />}>
+        <Suspense fallback={<div className="min-h-[min(100svh,760px)]" />}>
           <NextRaceHero />
         </Suspense>
-        <Features />
-
-        <SeasonHighlights />
 
         <Suspense fallback={<Spinner label="Loading standings" />}>
           <StandingsSection />
         </Suspense>
+        <SeasonHighlights />
         <Suspense fallback={<Spinner label="Loading recent races" />}>
           <RecentRacesSection />
         </Suspense>
+        <Features />
       </PageWrapper>
     </main>
   );

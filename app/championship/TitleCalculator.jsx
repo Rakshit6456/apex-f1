@@ -5,7 +5,7 @@ import Select from '../components/Select';
 import { POINTS, outlook, projectStandings } from '../lib/championship';
 import { getPodiumColor } from '../utils/podiumColors';
 
-const BUTTON = 'border border-white/15 rounded-sm px-3 py-1.5 text-[10px] font-bold uppercase tracking-widest text-gray-300 hover:bg-white/10 cursor-pointer';
+const BUTTON = 'border border-white/15 rounded-sm px-3 py-1.5 text-xs font-bold uppercase tracking-widest text-gray-300 hover:bg-white/10 cursor-pointer';
 
 const range = ({ best, worst }) => (best === worst ? `P${best}` : `P${best}–P${worst}`);
 
@@ -38,9 +38,9 @@ export default function TitleCalculator({ drivers, constructors, events, lastOrd
                     <fieldset key={event.key} className="min-w-0 rounded-lg border border-white/10 bg-[#111] p-4">
                         <legend className="sr-only">{event.raceName} {event.type}</legend>
                         <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
-                            <h3 className="font-condensed font-black uppercase italic text-xl">
+                            <h3 className="font-condensed font-bold text-xl">
                                 {event.raceName.replace('Grand Prix', 'GP')}
-                                <span className="text-[#FF1801]"> · {event.type === 'sprint' ? 'Sprint' : 'Race'}</span>
+                                <span className="text-gray-400"> · {event.type === 'sprint' ? 'Sprint' : 'Race'}</span>
                             </h3>
                             <div className="flex flex-wrap gap-2">
                                 <button type="button" className={BUTTON} onClick={() => fill(event, lastOrder)}>Repeat last race</button>
@@ -77,7 +77,7 @@ export default function TitleCalculator({ drivers, constructors, events, lastOrd
                                 type="button"
                                 aria-pressed={kind === option}
                                 onClick={() => setKind(option)}
-                                className={`px-4 py-2 text-[11px] font-black uppercase tracking-widest cursor-pointer ${kind === option ? 'bg-[#FF1801] text-white' : 'text-gray-400 hover:bg-white/5'}`}
+                                className={`px-4 py-2 text-xs font-black uppercase tracking-widest cursor-pointer ${kind === option ? 'bg-[#FF1801] text-white' : 'text-gray-400 hover:bg-white/5'}`}
                             >
                                 {option}
                             </button>
@@ -90,7 +90,7 @@ export default function TitleCalculator({ drivers, constructors, events, lastOrd
                     <table className="w-full text-left border-collapse">
                         <caption className="sr-only">{picked ? 'Projected' : 'Current'} {kind} standings</caption>
                         <thead className="sticky top-0 bg-[#161616]">
-                            <tr className="text-[10px] uppercase tracking-widest text-gray-500">
+                            <tr className="text-xs uppercase tracking-widest text-gray-500">
                                 <th scope="col" className="py-3 pl-3 pr-2">Pos</th>
                                 <th scope="col" className="py-3 pr-2">{kind === 'drivers' ? 'Driver' : 'Team'}</th>
                                 <th scope="col" className="py-3 pr-2 text-right">Total</th>
@@ -105,16 +105,16 @@ export default function TitleCalculator({ drivers, constructors, events, lastOrd
                                 return (
                                     <tr key={entry.id} className="border-t border-white/5">
                                         <td className="py-2.5 pl-3 pr-2 whitespace-nowrap">
-                                            <span className="font-condensed font-black text-lg tabular-nums" style={{ color: getPodiumColor(index + 1) }}>{index + 1}</span>
-                                            {moved > 0 && <span className="ml-1 inline-flex items-center text-[10px] text-[#0ca30c]"><ArrowUp size={10} aria-label="up" />{moved}</span>}
-                                            {moved < 0 && <span className="ml-1 inline-flex items-center text-[10px] text-[#e66767]"><ArrowDown size={10} aria-label="down" />{-moved}</span>}
+                                            <span className="font-condensed font-bold text-lg tabular-nums" style={{ color: getPodiumColor(index + 1) }}>{index + 1}</span>
+                                            {moved > 0 && <span className="ml-1 inline-flex items-center text-xs text-[#0ca30c]"><ArrowUp size={10} aria-label="up" />{moved}</span>}
+                                            {moved < 0 && <span className="ml-1 inline-flex items-center text-xs text-[#e66767]"><ArrowDown size={10} aria-label="down" />{-moved}</span>}
                                         </td>
                                         <td className="py-2.5 pr-2">
                                             <div className="font-condensed font-bold uppercase leading-tight">{entry.shortName}</div>
-                                            {kind === 'drivers' && <div className="text-[10px] uppercase tracking-wider text-gray-500">{entry.team}</div>}
+                                            {kind === 'drivers' && <div className="text-xs uppercase tracking-wider text-gray-500">{entry.team}</div>}
                                         </td>
                                         <td className="py-2.5 pr-2 text-right whitespace-nowrap tabular-nums">
-                                            {entry.gained > 0 && <span className="mr-1.5 text-[10px] text-gray-400">+{entry.gained}</span>}
+                                            {entry.gained > 0 && <span className="mr-1.5 text-xs text-gray-400">+{entry.gained}</span>}
                                             <span className="font-condensed font-bold text-lg" style={{ color: getPodiumColor(index + 1) }}>{entry.points}</span>
                                         </td>
                                         <td className="py-2.5 pr-2 text-right text-xs tabular-nums text-gray-500 hidden sm:table-cell">{limit.maxPoints}</td>
@@ -133,7 +133,7 @@ export default function TitleCalculator({ drivers, constructors, events, lastOrd
                         </tbody>
                     </table>
                 </div>
-                <p className="p-4 border-t border-white/10 text-[11px] leading-relaxed text-gray-500">
+                <p className="p-4 border-t border-white/10 text-xs leading-relaxed text-gray-500">
                     “Max” and “Can finish” come from the real standings and the points still available, not from your picks.
                     Each range is a limit for that {kind === 'drivers' ? 'driver' : 'team'} alone; not every combination can happen together.
                     Level points are split by Grand Prix wins, then second places, and so on.

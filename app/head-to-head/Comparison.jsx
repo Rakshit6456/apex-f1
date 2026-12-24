@@ -43,8 +43,8 @@ export default async function Comparison({ season, drivers, selected }) {
                         <div className="vs-center">
                             <div className="vs-text">VS</div>
                             <div className="gap-badge">
-                                <div className="gap-num text-[#FF1801]">{pointGap}</div>
-                                <div className="gap-label">PT GAP</div>
+                                <div className="gap-num text-white">{pointGap}</div>
+                                <div className="gap-label">points gap</div>
                             </div>
                         </div>
                         <DriverSide driver={selected[1]} stats={stats2} winning={pointsWinner === 'v2'} right />
@@ -86,12 +86,11 @@ export default async function Comparison({ season, drivers, selected }) {
 function DriverSide({ driver, stats, winning, right }) {
     return (
         <div className={`driver-header-side ${right ? 'right' : ''}`}>
-            <div className="ghost-num text-[#FF1801]" aria-hidden="true">{stats?.number}</div>
             <div className="driver-firstname">{driver.givenName}</div>
-            <div className="driver-lastname text-[#FF1801]">{driver.familyName}</div>
-            <div className="driver-team-tag text-[#FF1801]">{stats ? `${stats.team} · #${stats.number}` : '—'}</div>
+            <div className="driver-lastname text-white">{driver.familyName}</div>
+            <div className="driver-team-tag text-gray-400">{stats ? `${stats.team} · #${stats.number}` : '—'}</div>
             <div className={`driver-pts ${winning ? 'text-[#FFD700]' : 'text-white'}`}>{stats?.points ?? '—'}</div>
-            <div className="driver-pts-label">CHAMPIONSHIP POINTS</div>
+            <div className="driver-pts-label">championship points</div>
         </div>
     );
 }
@@ -106,7 +105,7 @@ function StatRow({ label, val1, val2, winner, bars }) {
             <div className="stat-row border-none">
                 <div className={`stat-val ${winner === 'v1' ? 'winner' : 'loser'}`}>{val1 ?? '—'}</div>
                 <div className="stat-label-cell">
-                    <div className="stat-label uppercase font-mono text-[9px] tracking-widest text-gray-500 group-hover:text-[#FF1801] transition-colors">{label}</div>
+                    <div className="stat-label uppercase font-mono text-xs tracking-widest text-gray-500 group-hover:text-[#FF1801] transition-colors">{label}</div>
                 </div>
                 <div className={`stat-val right ${winner === 'v2' ? 'winner' : 'loser'}`}>{val2 ?? '—'}</div>
             </div>
