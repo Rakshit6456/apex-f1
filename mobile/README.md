@@ -53,7 +53,7 @@ iPhone widgets follow a schedule set two weeks ahead. Android has no such schedu
 
 ## Code shared with the website
 
-`npm run sync:website` copies the shared logic, the season's results and the replays from the apex-f1 website (`../f1` unless you pass another path). Do not edit those copies here; `scripts/sync-website.mjs` lists them.
+`npm run sync:website` copies the shared logic, the season's results and the replays from the website in the folder above. Do not edit those copies here; `scripts/sync-website.mjs` lists them.
 
 For a new season, update the website first, change the 2026 file names in `scripts/sync-website.mjs` and `src/lib/api.ts`, then run the sync.
 

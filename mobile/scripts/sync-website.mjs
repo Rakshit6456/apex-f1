@@ -1,11 +1,11 @@
 // Copies the logic and data shared with the website into this app.
-// Usage: npm run sync:website [-- path/to/website]   (default: ../f1)
+// Usage: npm run sync:website [-- path/to/website]   (default: the folder above)
 import { copyFileSync, existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { slimRace } from '../src/lib/results.js';
 
-const site = join(resolve(process.argv[2] ?? '../f1'), 'app');
+const site = join(resolve(process.argv[2] ?? '..'), 'app');
 const app = join(dirname(fileURLToPath(import.meta.url)), '..', 'src');
 if (!existsSync(join(site, 'data'))) {
   console.error(`No website found at ${site}`);

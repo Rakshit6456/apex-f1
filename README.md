@@ -1,6 +1,8 @@
 # Apex F1
 
-Your pit wall, anywhere: a Formula 1 dashboard built with Next.js.
+Your pit wall, anywhere: a Formula 1 dashboard built with Next.js, with a mobile app in [`mobile`](mobile/README.md).
+
+[Website](https://apexf1-hub.vercel.app) · [Download for Android](https://github.com/Rakshit6456/apex-f1/releases/latest/download/apex-f1.apk)
 
 ## What's inside
 
