@@ -1,0 +1,8 @@
+{
+  "extends": "expo/tsconfig.base",
+  "compilerOptions": {
+    "strict": true,
+    "moduleSuffixes": [".ios", ".android", ""]
+  },
+  "include": ["src", "index.ts", ".expo/types/**/*.ts", "expo-env.d.ts"]
+}

@@ -1,0 +1,119 @@
+{
+  "expo": {
+    "name": "Apex F1",
+    "slug": "apex-f1",
+    "scheme": "apexf1",
+    "version": "1.0.0",
+    "orientation": "portrait",
+    "icon": "./assets/icon.png",
+    "backgroundColor": "#0A0A0A",
+    "userInterfaceStyle": "dark",
+    "ios": {
+      "bundleIdentifier": "com.rakshit6456.apexf1",
+      "supportsTablet": true,
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
+    },
+    "android": {
+      "package": "com.rakshit6456.apexf1",
+      "adaptiveIcon": {
+        "backgroundColor": "#000000",
+        "foregroundImage": "./assets/adaptive-icon.png"
+      }
+    },
+    "web": {
+      "favicon": "./assets/favicon.png"
+    },
+    "plugins": [
+      "expo-router",
+      "expo-background-task",
+      "expo-font",
+      [
+        "expo-widgets",
+        {
+          "enableAndroid": true,
+          "widgets": [
+            {
+              "name": "NextRaceWidget",
+              "displayName": "Next race",
+              "description": "Days until the next Grand Prix",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium",
+                  "accessoryRectangular"
+                ],
+                "initialLayout": "./src/widgets/NextRaceWidget.ios.tsx"
+              },
+              "android": {
+                "minWidth": 140,
+                "minHeight": 110,
+                "targetCellWidth": 2,
+                "targetCellHeight": 2,
+                "initialLayout": "./src/widgets/NextRaceWidget.android.tsx"
+              }
+            },
+            {
+              "name": "StandingsWidget",
+              "displayName": "Driver standings",
+              "description": "The top five in the championship",
+              "ios": {
+                "supportedFamilies": [
+                  "systemSmall",
+                  "systemMedium"
+                ],
+                "initialLayout": "./src/widgets/StandingsWidget.ios.tsx"
+              },
+              "android": {
+                "minWidth": 180,
+                "minHeight": 180,
+                "targetCellWidth": 3,
+                "targetCellHeight": 3,
+                "initialLayout": "./src/widgets/StandingsWidget.android.tsx"
+              }
+            }
+          ]
+        }
+      ],
+      "expo-web-browser",
+      "expo-image"
+    ],
+    "experiments": {
+      "typedRoutes": true
+    },
+    "extra": {
+      "router": {
+        "asyncRoutes": {
+          "web": true
+        }
+      },
+      "eas": {
+        "build": {
+          "experimental": {
+            "ios": {
+              "appExtensions": [
+                {
+                  "targetName": "ExpoWidgetsTarget",
+                  "bundleIdentifier": "com.rakshit6456.apexf1.ExpoWidgetsTarget",
+                  "entitlements": {
+                    "com.apple.security.application-groups": [
+                      "group.com.rakshit6456.apexf1"
+                    ]
+                  }
+                }
+              ]
+            }
+          }
+        },
+        "projectId": "48059a41-5037-4371-9976-161dc5baf89a"
+      }
+    },
+    "runtimeVersion": {
+      "policy": "fingerprint"
+    },
+    "updates": {
+      "url": "https://u.expo.dev/48059a41-5037-4371-9976-161dc5baf89a"
+    }
+  }
+}
